@@ -1,13 +1,8 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import node from '@astrojs/node';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-// https://astro.build/config
+// https://astro.build
 export default defineConfig({
   site: 'https://izbavitelnitsa.ru',
   adapter: node({
@@ -15,9 +10,8 @@ export default defineConfig({
   }),
   security: {
     actionBodySizeLimit: 50 * 1024 * 1024, // 50 МБ для загрузки фото
-    // Разрешаем работу экшенов за обратным прокси (Render.com и боевой домен)
     allowedDomains: [
-      { hostname: '**.onrender.com', protocol: 'https' },
+      { hostname: '**.amvera.io', protocol: 'https' },
       { hostname: 'izbavitelnitsa.ru', protocol: 'https' },
       { hostname: 'www.izbavitelnitsa.ru', protocol: 'https' },
     ],
