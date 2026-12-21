@@ -1,0 +1,436 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Heading from '@/components/Heading.astro';
+import SmartImage from '@/components/SmartImage.astro';
+import { Content as CalendarArticle } from '@/data/calendarArticle.md';
+
+import CalendarBg from '@/assets/images/calendar/calendar-fon.webp';
+import FeofanBg from '@/assets/images/calendar/feofan-fon.jpg';
+import Feofan from '@/assets/images/calendar/feofan.webp';
+---
+
+<Layout
+  title="Православный календарь — Храм иконы Божией Матери «Избавительница»"
+  description="Старый и новый стиль, ежедневные евангельские чтения, святцы и мысли святителя Феофана Затворника."
+>
+  <section class="calendar-page">
+    <div class="container">
+      <Heading tagName="h1" tagSize="h2" isPageHeader>
+        Православный <span>календарь</span>
+      </Heading>
+
+      <!-- Внешний скрипт церковного календаря -->
+      <script
+        is:inline
+        src="https://script.pravoslavie.ru/calendar.php?advanced=1&dayicon=1&feofan=1&trapeza=1&css=1&para=1"
+      ></script>
+
+      <div class="calendar-grid">
+        <!-- Левый свиток: Икона дня, даты, святцы и чтения -->
+        <div class="calendar-scroll" style={{ backgroundImage: `url(${CalendarBg.src})` }}>
+          <div class="calendar-scroll__icon">
+            <script is:inline>if (typeof print_icon === 'function') print_icon();</script>
+          </div>
+
+          <div id="weekday" class="calendar-scroll__weekday"></div>
+
+          <div class="dates-row">
+            <div class="date-box">
+              <p class="date-box__label">Старый стиль</p>
+              <div id="old-date" class="date-box__value"></div>
+              <span class="date-box__note">Юлианский календарь</span>
+            </div>
+
+            <div class="date-box">
+              <p class="date-box__label">Новый стиль</p>
+              <div id="new-date" class="date-box__value"></div>
+              <span class="date-box__note">Григорианский календарь</span>
+            </div>
+          </div>
+
+          <div hidden>
+            <script is:inline>if (typeof print_day === 'function') print_day();</script>
+          </div>
+
+          <div class="calendar-scroll__holiday">
+            <script is:inline>if (typeof print_holiday === 'function') print_holiday();</script>
+          </div>
+
+          <div class="week-row">
+            <div class="week-row__ned">
+              <script is:inline>if (typeof print_week === 'function') print_week();</script>
+            </div>
+            <div class="week-row__post">
+              <script is:inline>if (typeof print_post === 'function') print_post();</script>
+              <br />
+              <i>
+                <script is:inline>if (typeof print_trapeza === 'function') print_trapeza();</script>
+              </i>
+            </div>
+          </div>
+
+          <div class="calendar-scroll__saints">
+            <script is:inline>if (typeof print_saints === 'function') print_saints();</script>
+          </div>
+
+          <div class="readings-section">
+            <h2 class="readings-section__title">Евангельские Чтения</h2>
+            <div class="readings-section__body">
+              <script is:inline>if (typeof print_chten === 'function') print_chten();</script>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правый свиток: Святитель Феофан Затворник -->
+        <div class="feofan-scroll" style={{ backgroundImage: `url(${FeofanBg.src})` }}>
+          <div class="feofan-scroll__photo">
+            <SmartImage
+              src={Feofan}
+              alt="Святитель Феофан Затворник"
+              width={350}
+              loading="eager"
+              class="feofan-scroll__img"
+            />
+          </div>
+
+          <p class="feofan-scroll__title">
+            Святитель Феофан Затворник.<br />
+            Мысли на каждый день года
+          </p>
+
+          <div id="feofan-text-wrap" class="feofan-scroll__text">
+            <script is:inline>if (typeof print_feofan === 'function') print_feofan();</script>
+          </div>
+        </div>
+      </div>
+
+      <!-- Пояснительная статья о церковном календаре -->
+      <article class="calendar-article">
+        <CalendarArticle />
+      </article>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .calendar-page {
+    padding-block: fluid(24, 40) fluid(48, 80);
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: fluid(20, 28);
+    margin-bottom: fluid(32, 48);
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* =========================================================
+     Левый свиток: основной календарь
+     ========================================================= */
+    .calendar-scroll {
+    background-size: cover;
+    background-position: left top; // Фиксируем левый верхний угол со звёздами
+    border-radius: rem(24);
+    padding: fluid(20, 32) fluid(18, 36);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+
+
+    &__icon {
+      display: flex;
+      justify-content: center;
+      margin-bottom: rem(12);
+
+      :global(.DD_ICON) {
+        display: flex;
+        justify-content: center;
+      }
+
+      :global(.DI) {
+        border-radius: rem(8);
+        box-shadow: var(--box-shadow-6, 0 6px 16px rgba(0, 0, 0, 0.25));
+      }
+    }
+
+    &__weekday {
+      color: var(--color-accent);
+      font-family: var(--font-heading);
+      font-size: fluid(20, 26);
+      font-weight: 600;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    &__holiday {
+      text-align: center;
+      font-family: var(--font-heading);
+      font-size: fluid(16, 20);
+      font-weight: 700;
+      color: #8b1e24;
+      margin-bottom: rem(8);
+    }
+
+    &__saints {
+      margin-bottom: rem(16);
+
+      :global(.DP_TEXT) {
+        color: var(--color-sky-blue, #1e3a5f);
+        font-size: fluid(15, 18);
+        font-weight: 600;
+        line-height: 1.55;
+        text-align: justify;
+        padding-block: rem(6);
+        margin: 0;
+
+        :global(a) {
+          color: #bb3333;
+          text-decoration: underline;
+          text-underline-offset: 3px;
+          transition: color $transition-fast;
+
+          @include hover {
+            color: #8b1e24;
+          }
+        }
+      }
+    }
+  }
+
+  .dates-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: rem(12);
+    padding-block: rem(16);
+  }
+
+  .date-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    &__label {
+      margin: 0 0 rem(4);
+      font-family: var(--font-heading);
+      font-size: fluid(15, 18);
+      font-weight: 600;
+      color: var(--color-accent);
+    }
+
+    &__value {
+      font-size: fluid(18, 24);
+      font-weight: 800;
+      color: var(--color-sky-blue, #1e3a5f);
+      line-height: 1.2;
+      margin-bottom: rem(4);
+    }
+
+    &__note {
+      font-size: fluid(12, 13.5);
+      color: #4b5563;
+    }
+  }
+
+  .week-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: rem(16);
+    margin-bottom: rem(20);
+    padding-bottom: rem(12);
+    border-bottom: 1px solid rgba(139, 30, 36, 0.15);
+
+    @include mobile-s {
+      flex-direction: column;
+      gap: rem(8);
+    }
+
+    &__ned :global(.DD_NED) {
+      font-family: var(--font-heading);
+      font-size: fluid(16, 20);
+      font-weight: 600;
+      color: var(--color-accent);
+    }
+
+    &__post {
+      text-align: right;
+
+      @include mobile-s {
+        text-align: left;
+      }
+
+      :global(.DD_POST),
+      :global(.DD_TPTXT) {
+        font-size: fluid(14, 17);
+        font-weight: 600;
+        color: var(--color-sky-blue, #1e3a5f);
+      }
+    }
+  }
+
+  .readings-section {
+    padding-top: rem(12);
+    border-top: 1px solid rgba(139, 30, 36, 0.15);
+
+    &__title {
+      margin: 0 0 rem(10);
+      font-family: var(--font-heading);
+      font-size: fluid(19, 24);
+      color: var(--color-accent);
+    }
+
+    &__body {
+      font-size: fluid(14.5, 16.5);
+      line-height: 1.6;
+      color: var(--color-sky-blue, #1e3a5f);
+
+      :global(a) {
+        color: #bb3333;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        @include hover {
+          color: #8b1e24;
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+     Правый свиток: Святитель Феофан Затворник
+     ========================================================= */
+    .feofan-scroll {
+    background-size: cover;
+    background-position: left top; // Фиксируем пергамент по левому верхнему краю
+    border-radius: rem(24);
+    padding: fluid(20, 32) fluid(18, 44);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+
+
+    &__photo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: rem(16);
+
+      :global(.feofan-scroll__img) {
+        display: block;
+        width: auto;
+        max-width: min(100%, rem(260));
+        height: auto;
+        border-radius: rem(8);
+        box-shadow: var(--box-shadow-6, 0 6px 16px rgba(0, 0, 0, 0.25));
+      }
+    }
+
+    &__title {
+      margin: 0 0 rem(20);
+      text-align: center;
+      font-family: var(--font-heading);
+      font-size: fluid(17, 21);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--color-accent);
+    }
+
+    &__text {
+      font-size: fluid(15, 17);
+      line-height: 1.65;
+      color: var(--color-sky-blue, #1e3a5f);
+      text-align: justify;
+
+      :global(.DP_FEOF) {
+        margin: 0;
+        font-size: inherit;
+        color: inherit;
+        text-align: justify;
+
+        :global(a) {
+          color: #bb3333;
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+     Пояснительная статья под свитками
+     ========================================================= */
+  .calendar-article {
+    max-width: rem(960);
+    margin-inline: auto;
+    font-size: fluid(15.5, 17);
+    line-height: 1.75;
+    color: #1e3a5f;
+    text-align: justify;
+
+    :global(p) {
+      margin: 0 0 rem(18);
+    }
+  }
+</style>
+
+<script>
+  function parseAndInsertDate(): boolean {
+    const span = document.querySelector('.DD_DATE');
+    const text = span?.textContent?.trim();
+    if (!text) return false;
+
+    const regex =
+      /(\d{1,2})\s+([а-яё]+)(?:\s+\d{4}\s*г?\.?)?\s*\(\s*(\d{1,2})\s+([а-яё]+)\s+ст\.?\s*ст\.?\s*\)\s*,?\s*([а-яё]+)/i;
+    const match = text.match(regex);
+
+    if (match) {
+      const [, dayNew, monthNew, dayOld, monthOld, weekday] = match;
+
+      const newEl = document.getElementById('new-date');
+      const oldEl = document.getElementById('old-date');
+      const weekEl = document.getElementById('weekday');
+
+      if (newEl) newEl.textContent = `${dayNew} ${monthNew}`;
+      if (oldEl) oldEl.textContent = `${dayOld} ${monthOld}`;
+      if (weekEl) weekEl.textContent = weekday;
+      return true;
+    }
+
+    return false;
+  }
+
+  function ensureFeofanFallback() {
+  const wrap = document.getElementById('feofan-text-wrap');
+  // Проверяем, появился ли элемент .DP_FEOF от виджета pravoslavie.ru
+  if (wrap && !wrap.querySelector('.DP_FEOF')) {
+    const p = document.createElement('p');
+    p.className = 'DP_FEOF';
+    p.textContent =
+      '«Главное в духовной жизни — хранить внимание в сердце и не отступать от молитвы. Когда душа обращена к Богу, всякое дело, совершаемое с чистой совестью, становится служением Ему».';
+    wrap.appendChild(p);
+  }
+}
+
+
+  function initCalendarWidget() {
+    if (parseAndInsertDate()) {
+      ensureFeofanFallback();
+      return;
+    }
+
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts++;
+      if (parseAndInsertDate() || attempts > 50) {
+        clearInterval(timer);
+        ensureFeofanFallback();
+      }
+    }, 200);
+  }
+
+  initCalendarWidget();
+  document.addEventListener('astro:after-swap', initCalendarWidget);
+</script>
+

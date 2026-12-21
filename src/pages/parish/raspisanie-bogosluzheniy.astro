@@ -1,0 +1,450 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Heading from '@/components/Heading.astro';
+import { getActiveSchedules } from '@/lib/schedules';
+
+export const prerender = false;
+
+const schedules = await getActiveSchedules();
+---
+
+<Layout
+  title="Расписание богослужений — Наш Приход"
+  description="Актуальное расписание богослужений в храме иконы Божией Матери «Избавительница» в г. Ростове-на-Дону."
+>
+  <article class="schedule-page">
+    <div class="container">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <ol role="list" class="breadcrumbs__list">
+          <li><a href="/">Главная</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/parish">Наш Приход</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">Расписание богослужений</li>
+        </ol>
+      </nav>
+
+      <!-- Общий заголовок страницы без месяца и года -->
+      <Heading tagName="h1" tagSize="h2" isPageHeader>
+        Расписание <span>богослужений</span>
+      </Heading>
+
+      {schedules.length === 0 ? (
+        <div class="schedule-body">
+          <p class="schedule-empty">Расписание богослужений скоро будет опубликовано.</p>
+        </div>
+      ) : (
+        <div class="schedules-list">
+          {schedules.map((item) => {
+            const sheets = [
+              item.sheet1Url ? { url: item.sheet1Url, label: `${item.monthTitle} — Лист 1` } : null,
+              item.sheet2Url ? { url: item.sheet2Url, label: `${item.monthTitle} — Лист 2` } : null,
+            ].filter((s): s is { url: string; label: string } => s !== null);
+
+            const isSingleSheet = sheets.length === 1;
+
+            return (
+              <section class="month-block" aria-labelledby={`month-${item.id}`}>
+                <div class="month-block__header">
+                  <h2 id={`month-${item.id}`} class="month-block__title">
+                    {item.monthTitle}
+                  </h2>
+
+                  {item.pdfUrl && (
+                    <a href={item.pdfUrl} download class="download-btn">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                      >
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      <span>Скачать расписание (PDF)</span>
+                    </a>
+                  )}
+                </div>
+
+                {sheets.length > 0 && (
+                  <div class:list={['sheets-grid', { 'sheets-grid--single': isSingleSheet }]}>
+                    {sheets.map((sheet, idx) => (
+                      <div class="sheet-card">
+                        <button
+                          type="button"
+                          class="sheet-zoom-btn"
+                          data-src={sheet.url}
+                          data-caption={sheet.label}
+                          title="Нажмите, чтобы увеличить расписание"
+                        >
+                          <img
+                            src={sheet.url}
+                            alt={sheet.label}
+                            loading={idx === 0 ? 'eager' : 'lazy'}
+                          />
+                          <span class="sheet-zoom-hint" aria-hidden="true">
+                            🔍 Увеличить
+                          </span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {item.htmlBody && <div class="schedule-text" set:html={item.htmlBody} />}
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      <div class="back-block">
+        <a href="/parish" class="back-btn">
+          <span aria-hidden="true">←</span> Вернуться в раздел «Наш Приход»
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <!-- Полноэкранный просмотр листа расписания -->
+  <dialog id="sheet-lightbox" class="sheet-lightbox">
+    <div class="sheet-lightbox__inner">
+      <div class="sheet-lightbox__top">
+        <span id="sheet-lb-caption" class="sheet-lightbox__caption"></span>
+        <button type="button" id="sheet-lb-close" class="sheet-lightbox__close" aria-label="Закрыть">
+          ×
+        </button>
+      </div>
+      <div class="sheet-lightbox__scroll">
+        <img id="sheet-lb-img" src="" alt="" />
+      </div>
+    </div>
+  </dialog>
+</Layout>
+<style lang="scss">
+  .schedule-page {
+    padding-block: fluid(24, 40) fluid(48, 80);
+  }
+
+  /* Хлебные крошки */
+  .breadcrumbs {
+    margin-bottom: rem(16);
+    font-size: rem(14);
+    color: #6b7280;
+
+    &__list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: rem(8);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      color: #374151;
+      transition: color $transition-fast;
+
+      @include hover {
+        color: #8b1e24;
+      }
+    }
+
+    [aria-current='page'] {
+      color: #8b1e24;
+      font-weight: 500;
+    }
+  }
+
+  .schedules-list {
+    display: flex;
+    flex-direction: column;
+    gap: fluid(36, 56);
+  }
+
+  .month-block {
+    padding: fluid(20, 32);
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    border-radius: rem(20);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+
+    &__header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: rem(16);
+      margin-bottom: fluid(20, 28);
+      padding-bottom: rem(16);
+      border-bottom: 1px solid rgba(189, 162, 93, 0.45);
+
+      @include mobile {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+    }
+
+    &__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: fluid(22, 30);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #8b1e24;
+    }
+  }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: rem(8);
+    min-height: rem(44);
+    padding: rem(10) rem(22);
+    background-color: #8b1e24;
+    color: #ffffff;
+    font-size: rem(15);
+    font-weight: 500;
+    border: 1px solid #bda25d;
+    border-radius: rem(999);
+    box-shadow: 0 4px 12px rgba(139, 30, 36, 0.2);
+    transition: background-color $transition-fast, transform $transition-fast, box-shadow $transition-fast;
+
+    @include hover {
+      background-color: #6d151a;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(139, 30, 36, 0.3);
+    }
+
+    @include mobile {
+      width: 100%;
+    }
+  }
+
+  /* Сетка листов: 2 рядом или 1 по центру */
+  .sheets-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: fluid(16, 28);
+    align-items: start;
+
+    // Если лист всего один — центрируем его по ширине блока
+    &--single {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: rem(760);
+      margin-inline: auto;
+    }
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sheet-card {
+    background-color: #f9fafb;
+    border: 1px solid rgba(28, 43, 58, 0.12);
+    border-radius: rem(14);
+    overflow: hidden;
+    transition: border-color $transition-fast, box-shadow $transition-fast;
+
+    @include hover {
+      border-color: #bda25d;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+
+      .sheet-zoom-hint {
+        opacity: 1;
+      }
+    }
+  }
+
+  .sheet-zoom-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: zoom-in;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  .sheet-zoom-hint {
+    position: absolute;
+    right: rem(12);
+    bottom: rem(12);
+    padding: rem(6) rem(12);
+    font-size: rem(13);
+    font-weight: 600;
+    color: #ffffff;
+    background-color: rgba(28, 43, 58, 0.82);
+    border-radius: rem(999);
+    opacity: 0.85;
+    transition: opacity $transition-fast;
+  }
+
+  .schedule-text {
+    margin-top: fluid(20, 28);
+    padding-top: rem(20);
+    border-top: 1px dashed rgba(28, 43, 58, 0.15);
+    font-size: fluid(15.5, 16.5);
+    line-height: 1.7;
+    color: #1f2937;
+    overflow-x: auto;
+
+    :global(p) {
+      margin: 0 0 rem(14);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .schedule-empty {
+    padding: rem(32);
+    text-align: center;
+    color: #6b7280;
+    background-color: #f9fafb;
+    border-radius: rem(16);
+  }
+
+  .back-block {
+    margin-top: fluid(36, 48);
+    padding-top: rem(24);
+    border-top: 1px solid rgba(28, 43, 58, 0.12);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(8);
+    font-size: rem(15);
+    font-weight: 600;
+    color: #1c2b3a;
+    transition: color $transition-fast;
+
+    span {
+      display: inline-block;
+      transition: transform $transition-fast;
+    }
+
+    @include hover {
+      color: #8b1e24;
+
+      span {
+        transform: translateX(-4px);
+      }
+    }
+  }
+
+  /* Полноэкранный лайтбокс */
+  .sheet-lightbox {
+    border: none;
+    padding: 0;
+    margin: auto;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    background: transparent;
+
+    &::backdrop {
+      background: rgba(0, 0, 0, 0.9);
+    }
+
+    &__inner {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    &__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: rem(12) rem(20);
+      background: rgba(0, 0, 0, 0.6);
+      color: #ffffff;
+    }
+
+    &__caption {
+      font-size: rem(15);
+      font-weight: 500;
+    }
+
+    &__close {
+      @include square(40, true);
+      @include flex-center;
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: none;
+      font-size: rem(24);
+      cursor: pointer;
+
+      @include hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+    }
+
+    &__scroll {
+      flex-grow: 1;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: rem(16);
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: rem(6);
+      }
+    }
+  }
+</style>
+
+<script>
+  const initSheetLightbox = () => {
+    const dialog = document.getElementById('sheet-lightbox') as HTMLDialogElement | null;
+    const lbImg = document.getElementById('sheet-lb-img') as HTMLImageElement | null;
+    const lbCaption = document.getElementById('sheet-lb-caption');
+    const closeBtn = document.getElementById('sheet-lb-close');
+
+    if (!dialog || !lbImg) return;
+
+    document.querySelectorAll<HTMLButtonElement>('.sheet-zoom-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const src = btn.dataset.src;
+        if (!src) return;
+        lbImg.src = src;
+        lbImg.alt = btn.dataset.caption || '';
+        if (lbCaption) lbCaption.textContent = btn.dataset.caption || '';
+        dialog.showModal();
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || (e.target as HTMLElement).classList.contains('sheet-lightbox__scroll')) {
+        dialog.close();
+      }
+    });
+  };
+
+  initSheetLightbox();
+  document.addEventListener('astro:after-swap', initSheetLightbox);
+</script>

@@ -1,0 +1,677 @@
+---
+import { getAnnouncementById } from '@/lib/announcements';
+
+export const prerender = false;
+
+const idParam = Astro.url.searchParams.get('id');
+const existing = idParam ? await getAnnouncementById(idParam) : null;
+
+const formData = {
+  id: existing?.id ?? '',
+  title: existing?.title ?? '',
+  isActive: existing ? existing.isActive : true,
+  order: existing?.order ?? 10,
+  bgType: existing?.bgType ?? 'color',
+  bgColor: existing?.bgColor ?? '#fffdf7',
+  bgImage: existing?.bgImage ?? '',
+  image: existing?.image ?? '',
+  imagePosition: existing?.imagePosition ?? 'center',
+  imageFit: existing?.imageFit ?? 'contain',
+  rawBody: existing?.rawBody ?? '',
+};
+---
+
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{existing ? 'Редактирование объявления' : 'Новое объявление'}</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 780px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #1a1a1a;
+      }
+      .top-nav {
+        margin-bottom: 1.5rem;
+      }
+      .top-nav a {
+        color: #374151;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .top-nav a:hover {
+        text-decoration: underline;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      @media (max-width: 600px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.25rem;
+        gap: 0.4rem;
+      }
+      label {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      input[type='text'],
+      input[type='number'],
+      select,
+      textarea {
+        padding: 0.6rem;
+        font-size: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-family: inherit;
+        background: #fff;
+      }
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        margin-bottom: 1.25rem;
+      }
+      .checkbox-row label {
+        margin: 0;
+        cursor: pointer;
+      }
+      button[type='submit'] {
+        padding: 0.8rem 1.6rem;
+        font-size: 1rem;
+        background: #111;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      button[type='submit']:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .alert {
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        display: none;
+      }
+      .alert.visible {
+        display: block;
+      }
+      .success {
+        color: #1b5e20;
+        background: #e8f5e9;
+      }
+      .error {
+        color: #b71c1c;
+        background: #ffebee;
+      }
+      .preview-img {
+        max-width: 240px;
+        max-height: 180px;
+        object-fit: contain;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        margin-top: 0.4rem;
+        display: block;
+      }
+
+      /* Панель редактора */
+      .editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .editor-tabs {
+        display: flex;
+        gap: 0.25rem;
+      }
+      .tab-btn {
+        padding: 0.35rem 0.85rem;
+        font-size: 0.85rem;
+        background: #f3f4f6;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        cursor: pointer;
+        color: #374151;
+      }
+      .tab-btn.active {
+        background: #111;
+        color: #fff;
+        border-color: #111;
+      }
+      .editor-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem;
+        background: #f3f4f6;
+        border: 1px solid #ccc;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+      }
+      .editor-toolbar button,
+      .editor-toolbar select,
+      .color-picker-btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.85rem;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .editor-toolbar button:hover,
+      .editor-toolbar select:hover {
+        background: #e5e7eb;
+      }
+      .color-picker-btn input[type='color'] {
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+      .toolbar-sep {
+        width: 1px;
+        height: 20px;
+        background: #d1d5db;
+        margin: 0 0.2rem;
+      }
+      #body {
+        border-radius: 0 0 6px 6px;
+      }
+      .markdown-preview {
+        min-height: 220px;
+        padding: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background: #fff;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-nav">
+      <a href="/admin/announcements">← Назад к списку объявлений</a>
+    </div>
+
+    <h1>{existing ? 'Редактирование объявления' : 'Новое объявление'}</h1>
+
+    <div id="status-alert" class="alert"></div>
+
+    <form id="ann-form">
+      <input type="hidden" name="id" value={formData.id} />
+
+      <div class="checkbox-row">
+        <input
+          type="checkbox"
+          id="isActive"
+          name="isActive"
+          value="1"
+          checked={formData.isActive}
+        />
+        <label for="isActive">Показывать это объявление на главной странице</label>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="title">Служебное название (для списка в админке)</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            value={formData.title}
+            placeholder="Например: Набор в Воскресную школу"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="order">Порядок вывода (меньше число — выше на странице)</label>
+          <input type="number" id="order" name="order" value={formData.order} />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="bgType">Тип фона баннера</label>
+          <select id="bgType" name="bgType">
+            <option value="color" selected={formData.bgType === 'color'}>Заливка цветом</option>
+            <option value="image" selected={formData.bgType === 'image'}>Фоновое изображение</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bgColor">Цвет фона (или подложка под картинку)</label>
+          <input type="color" id="bgColor" name="bgColor" value={formData.bgColor} style="height:42px; width:100px;" />
+        </div>
+      </div>
+
+      <div class="field" id="bg-image-field">
+        <label for="bgImage">Фоновое изображение баннера (необязательно)</label>
+        <input type="file" id="bgImage" name="bgImage" accept="image/*" />
+        {formData.bgImage && (
+          <div>
+            <img src={formData.bgImage} alt="Текущий фон" class="preview-img" />
+            <label style="font-weight:normal; margin-top:0.35rem; display:block;">
+              <input type="checkbox" name="removeBgImage" value="1" /> Удалить фоновое изображение
+            </label>
+          </div>
+        )}
+      </div>
+
+      <div class="field">
+        <label for="image">Иллюстрация сбоку (если не загружена — текст займёт всю ширину)</label>
+        <input type="file" id="image" name="image" accept="image/*" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="imagePosition">Позиционирование изображения / фона</label>
+            <select id="imagePosition" name="imagePosition">
+              <option value="center" selected={formData.imagePosition === 'center'}>По центру (center)</option>
+              <option value="top" selected={formData.imagePosition === 'top'}>Сверху по центру (top)</option>
+              <option value="bottom" selected={formData.imagePosition === 'bottom'}>Снизу по центру (bottom)</option>
+              <option value="left top" selected={formData.imagePosition === 'left top'}>Верхний левый угол (top left)</option>
+              <option value="right top" selected={formData.imagePosition === 'right top'}>Верхний правый угол (top right)</option>
+              <option value="left center" selected={formData.imagePosition === 'left center'}>Слева по центру (left)</option>
+              <option value="right center" selected={formData.imagePosition === 'right center'}>Справа по центру (right)</option>
+              <option value="left bottom" selected={formData.imagePosition === 'left bottom'}>Нижний левый угол (bottom left)</option>
+              <option value="right bottom" selected={formData.imagePosition === 'right bottom'}>Нижний правый угол (bottom right)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="imageFit">Масштабирование иллюстрации</label>
+              <select id="imageFit" name="imageFit">
+                <option value="contain" selected={formData.imageFit === 'contain'}>Вписать целиком без обрезки (contain)</option>
+                <option value="cover" selected={formData.imageFit === 'cover'}>Заполнить всю область с обрезкой (cover)</option>
+              </select>
+          </div>
+        </div>
+
+        {formData.image && (
+          <div>
+            <img src={formData.image} alt="Текущая иллюстрация" class="preview-img" />
+            <label style="font-weight:normal; margin-top:0.35rem; display:block;">
+              <input type="checkbox" name="removeImage" value="1" /> Удалить иллюстрацию
+            </label>
+          </div>
+        )}
+      </div>
+
+      <div class="field">
+        <div class="editor-header">
+          <label for="body">Текст объявления (поддерживает заголовки ##, ###, списки -, форматирование)</label>
+          <div class="editor-tabs">
+            <button type="button" class="tab-btn active" data-tab="write">Редактор</button>
+            <button type="button" class="tab-btn" data-tab="preview">Предпросмотр</button>
+          </div>
+        </div>
+
+        <div class="editor-toolbar" id="editor-toolbar">
+          <button type="button" data-prefix="## " title="Крупный заголовок">H2</button>
+          <button type="button" data-prefix="#### " title="Подзаголовок">H4</button>
+          <button type="button" data-prefix="- " title="Пункт списка">• Список</button>
+          <span class="toolbar-sep"></span>
+
+          <button type="button" data-wrap="**" title="Жирный"><b>Ж</b></button>
+          <button type="button" data-wrap="*" title="Курсив"><i>К</i></button>
+          <button type="button" data-html="u" title="Подчёркнутый"><u>Ч</u></button>
+          <span class="toolbar-sep"></span>
+
+          <select id="font-family-select" title="Шрифт выделенного текста">
+            <option value="">Шрифт...</option>
+            <option value="Roboto Variable, -apple-system, BlinkMacSystemFont, sans-serif">Roboto</option>
+            <option value="Cormorant Infant Variable, Georgia, serif">Cormorant Infant</option>
+            <option value="Monomakh, serif">Monomakh</option>
+            <option value="Old Standard TT, Georgia, serif">Old Standard TT</option>
+          </select>
+
+          <select id="font-size-select" title="Размер выделенного текста">
+            <option value="">Размер...</option>
+            <option value="0.9rem">Мелкий</option>
+            <option value="1.15rem">Крупный</option>
+            <option value="1.35rem">Очень крупный</option>
+            <option value="1.75rem">Заголовок</option>
+          </select>
+
+          <span class="toolbar-sep"></span>
+
+          <button type="button" data-align="left" title="По левому краю">Слева</button>
+          <button type="button" data-align="center" title="По центру">По центру</button>
+          <button type="button" data-align="right" title="По правому краю">Справа</button>
+          <button type="button" data-align="justify" title="По ширине">По ширине</button>
+
+          <span class="toolbar-sep"></span>
+
+          <label class="color-picker-btn" title="Цвет текста">
+            Цвет <input type="color" id="text-color-picker" value="#111111" />
+          </label>
+          <button type="button" id="apply-color-btn">Применить</button>
+        </div>
+
+        <textarea id="body" name="body" rows="10"></textarea>
+        <div id="markdown-preview" class="markdown-preview" style="display:none;"></div>
+      </div>
+
+      <button type="submit" id="submit-btn">Сохранить объявление</button>
+    </form>
+    <script>
+      import { actions } from 'astro:actions';
+      import { marked } from 'marked';
+
+      const bodyTextarea = document.getElementById('body') as HTMLTextAreaElement;
+      const previewBox = document.getElementById('markdown-preview')!;
+      const toolbar = document.getElementById('editor-toolbar')!;
+
+      let savedStart = 0;
+      let savedEnd = 0;
+
+      const saveSelection = () => {
+        savedStart = bodyTextarea.selectionStart;
+        savedEnd = bodyTextarea.selectionEnd;
+      };
+
+      bodyTextarea.addEventListener('select', saveSelection);
+      bodyTextarea.addEventListener('keyup', saveSelection);
+      bodyTextarea.addEventListener('mouseup', saveSelection);
+
+      // Запрещаем кнопкам панели инструментов перехватывать фокус с клавиатуры
+      toolbar.querySelectorAll('button, select, input').forEach((el) => {
+        el.setAttribute('tabindex', '-1');
+      });
+
+      const wrapSelection = (before: string, after: string) => {
+        const hasCurrentSelection = bodyTextarea.selectionStart !== bodyTextarea.selectionEnd;
+        const start = hasCurrentSelection ? bodyTextarea.selectionStart : savedStart;
+        const end = hasCurrentSelection ? bodyTextarea.selectionEnd : savedEnd;
+        const selected = bodyTextarea.value.substring(start, end);
+
+        // Если текст не выделен — ничего не вставляем
+        if (!selected.trim()) {
+          alert('Сначала выделите нужный фрагмент текста мышкой.');
+          bodyTextarea.focus();
+          return;
+        }
+
+        const replacement = `${before}${selected}${after}`;
+        bodyTextarea.value =
+          bodyTextarea.value.substring(0, start) + replacement + bodyTextarea.value.substring(end);
+        bodyTextarea.focus();
+        bodyTextarea.setSelectionRange(start + before.length, start + before.length + selected.length);
+        saveSelection();
+      };
+
+
+
+
+      // Вставка префиксов строк (заголовки, списки)
+      document.querySelectorAll<HTMLButtonElement>('[data-prefix]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const prefix = btn.dataset.prefix!;
+    const pos = bodyTextarea.selectionStart;
+    const lineStart = bodyTextarea.value.lastIndexOf('\n', pos - 1) + 1;
+
+    // Если в начале строки уже есть ### или - , заменяем их на новый префикс
+    const restOfLine = bodyTextarea.value.slice(lineStart);
+    const existingPrefixMatch = restOfLine.match(/^(#{1,6}\s+|-\s+)/);
+    const oldPrefixLen = existingPrefixMatch ? existingPrefixMatch[0].length : 0;
+
+    bodyTextarea.value =
+      bodyTextarea.value.slice(0, lineStart) +
+      prefix +
+      bodyTextarea.value.slice(lineStart + oldPrefixLen);
+
+    const newPos = lineStart + prefix.length;
+    bodyTextarea.focus();
+    bodyTextarea.setSelectionRange(newPos, newPos);
+    saveSelection();
+  });
+});
+
+
+      document.querySelectorAll<HTMLButtonElement>('[data-wrap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const marker = btn.dataset.wrap!;
+          wrapSelection(marker, marker);
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-html]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.html!;
+          wrapSelection(`<${tag}>`, `</${tag}>`);
+        });
+      });
+
+            const colorPicker = document.getElementById('text-color-picker') as HTMLInputElement;
+      const fontSizeSelect = document.getElementById('font-size-select') as HTMLSelectElement;
+      const fontFamilySelect = document.getElementById('font-family-select') as HTMLSelectElement;
+
+      const applySpanStyle = (cssProp: string, cssValue: string) => {
+        const hasCurrentSelection = bodyTextarea.selectionStart !== bodyTextarea.selectionEnd;
+        const start = hasCurrentSelection ? bodyTextarea.selectionStart : savedStart;
+        const end = hasCurrentSelection ? bodyTextarea.selectionEnd : savedEnd;
+        const selected = bodyTextarea.value.substring(start, end);
+
+        if (!selected.trim()) {
+          alert('Сначала выделите нужный фрагмент текста мышкой.');
+          bodyTextarea.focus();
+          return;
+        }
+
+        let beforeText = bodyTextarea.value.substring(0, start);
+        let afterText = bodyTextarea.value.substring(end);
+        const collectedStyles = new Map<string, string>();
+
+        // 1. Собираем все примыкающие вложенные <span style="..."> вокруг выделения в один словарь
+        const outerToInner: Array<Record<string, string>> = [];
+        while (true) {
+          const openMatch = beforeText.match(/<span\s+style="([^"]*)">\s*$/i);
+          const closeMatch = afterText.match(/^\s*<\/span>/i);
+          if (!openMatch || !closeMatch) break;
+
+          const propsObj: Record<string, string> = {};
+          openMatch[1].split(';').forEach((rule) => {
+            const colonIdx = rule.indexOf(':');
+            if (colonIdx !== -1) {
+              const k = rule.slice(0, colonIdx).trim().toLowerCase();
+              const v = rule.slice(colonIdx + 1).trim();
+              if (k && v) propsObj[k] = v;
+            }
+          });
+          outerToInner.unshift(propsObj);
+
+          beforeText = beforeText.slice(0, -openMatch[0].length);
+          afterText = afterText.slice(closeMatch[0].length);
+        }
+
+        for (const styleObj of outerToInner) {
+          for (const [k, v] of Object.entries(styleObj)) {
+            collectedStyles.set(k, v);
+          }
+        }
+
+        // 2. Очищаем старые <span style="..."> внутри самого выделенного текста
+        const cleanSelected = selected.replace(
+          /<span\s+style="([^"]*)">([\s\S]*?)<\/span>/gi,
+          (_, innerStyle, innerText) => {
+            innerStyle.split(';').forEach((rule: string) => {
+              const colonIdx = rule.indexOf(':');
+              if (colonIdx !== -1) {
+                const k = rule.slice(0, colonIdx).trim().toLowerCase();
+                const v = rule.slice(colonIdx + 1).trim();
+                if (k && v && !collectedStyles.has(k)) {
+                  collectedStyles.set(k, v);
+                }
+              }
+            });
+            return innerText;
+          }
+        );
+
+        // 3. Записываем или перезаписываем выбранное свойство
+        collectedStyles.set(cssProp.toLowerCase(), cssValue);
+
+        // 4. Формируем один чистый <span>
+        const mergedStyleStr = Array.from(collectedStyles.entries())
+          .map(([k, v]) => `${k}: ${v}`)
+          .join('; ');
+
+        const openTag = `<span style="${mergedStyleStr}">`;
+        const replacement = `${openTag}${cleanSelected}</span>`;
+
+        bodyTextarea.value = beforeText + replacement + afterText;
+        bodyTextarea.focus();
+        bodyTextarea.setSelectionRange(
+          beforeText.length + openTag.length,
+          beforeText.length + openTag.length + cleanSelected.length
+        );
+        saveSelection();
+      };
+
+      document.getElementById('apply-color-btn')?.addEventListener('click', () => {
+        applySpanStyle('color', colorPicker.value);
+      });
+
+      fontSizeSelect?.addEventListener('change', () => {
+        if (!fontSizeSelect.value) return;
+        applySpanStyle('font-size', fontSizeSelect.value);
+        fontSizeSelect.value = '';
+      });
+
+      fontFamilySelect?.addEventListener('change', () => {
+        if (!fontFamilySelect.value) return;
+        applySpanStyle('font-family', fontFamilySelect.value);
+        fontFamilySelect.value = '';
+      });
+
+
+            document.querySelectorAll<HTMLButtonElement>('[data-align]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const align = btn.dataset.align!;
+          const posStart = bodyTextarea.selectionStart;
+          const posEnd = bodyTextarea.selectionEnd;
+
+          // Находим начало первой затронутой строки и конец последней затронутой строки
+          const blockStart = bodyTextarea.value.lastIndexOf('\n', posStart - 1) + 1;
+          let blockEnd = bodyTextarea.value.indexOf('\n', posEnd);
+          if (blockEnd === -1) blockEnd = bodyTextarea.value.length;
+
+          const lineText = bodyTextarea.value.slice(blockStart, blockEnd);
+          if (!lineText.trim()) {
+            alert('Поставьте курсор на строку с текстом, которую нужно выровнять.');
+            bodyTextarea.focus();
+            return;
+          }
+
+          let beforeBlock = bodyTextarea.value.slice(0, blockStart);
+          let afterBlock = bodyTextarea.value.slice(blockEnd);
+
+          // Если строка уже обёрнута в <div style="text-align: ..."> — просто обновляем направление
+          const openDivMatch = beforeBlock.match(/<div\s+style="text-align:\s*(?:left|center|right|justify)">\s*$/i);
+          const closeDivMatch = afterBlock.match(/^\s*<\/div>/i);
+
+          if (openDivMatch && closeDivMatch) {
+            const newOpenDiv = `<div style="text-align: ${align}">\n\n`;
+            beforeBlock = beforeBlock.slice(0, -openDivMatch[0].length) + newOpenDiv;
+            afterBlock = '\n\n</div>' + afterBlock.slice(closeDivMatch[0].length);
+            bodyTextarea.value = beforeBlock + lineText + afterBlock;
+          } else {
+            const wrapped = `<div style="text-align: ${align}">\n\n${lineText}\n\n</div>`;
+            bodyTextarea.value = beforeBlock + wrapped + afterBlock;
+          }
+
+          bodyTextarea.focus();
+          saveSelection();
+        });
+      });
+
+
+
+      // Переключение Редактор / Предпросмотр
+      document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const mode = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (mode === 'preview') {
+            const rawText = bodyTextarea.value.trim();
+            previewBox.innerHTML = rawText
+              ? await marked.parse(rawText, { gfm: true, breaks: true })
+              : '<p style="color:#9ca3af;">Текст пока не введён...</p>';
+            bodyTextarea.style.display = 'none';
+            toolbar.style.display = 'none';
+            previewBox.style.display = 'block';
+          } else {
+            previewBox.style.display = 'none';
+            bodyTextarea.style.display = 'block';
+            toolbar.style.display = 'flex';
+            bodyTextarea.focus();
+          }
+        });
+      });
+
+      // Отправка формы
+      const form = document.getElementById('ann-form') as HTMLFormElement;
+      const alertBox = document.getElementById('status-alert')!;
+      const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+      const imageInput = document.getElementById('image') as HTMLInputElement;
+      const bgImageInput = document.getElementById('bgImage') as HTMLInputElement;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.className = 'alert';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Сохранение...';
+
+        try {
+          const fd = new FormData(form);
+          if (!imageInput.files?.length) fd.delete('image');
+          if (!bgImageInput.files?.length) fd.delete('bgImage');
+
+          const { data, error } = await actions.saveAnnouncement(fd);
+          if (error) {
+            alertBox.className = 'alert error visible';
+            alertBox.textContent = `Ошибка: ${error.message}`;
+          } else if (data?.success) {
+            alertBox.className = 'alert success visible';
+            alertBox.innerHTML = 'Объявление сохранено! <a href="/">Посмотреть на главной →</a>';
+            if (!fd.get('id')) {
+              setTimeout(() => {
+                window.location.href = `/admin/announcements/edit?id=${data.id}`;
+              }, 800);
+            }
+          }
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Сохранить объявление';
+        }
+      });
+
+      
+    </script>
+  </body>
+</html>

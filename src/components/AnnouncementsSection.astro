@@ -1,0 +1,173 @@
+---
+import { getActiveAnnouncements } from '@/lib/announcements';
+
+const announcements = await getActiveAnnouncements();
+---
+
+{announcements.length > 0 && (
+  <section class="announcements-section" aria-label="Важные объявления прихода">
+    <div class="container announcements-list">
+      {announcements.map((item) => {
+        const hasImage = Boolean(item.image);
+        const hasText = Boolean(item.htmlBody.trim());
+        const isOnlyImage = hasImage && !hasText;
+
+        const inlineBgStyle =
+          item.bgType === 'image' && item.bgImage
+            ? `background-image: url('${item.bgImage}'); background-color: ${item.bgColor}; background-position: ${item.imagePosition};`
+            : `background-color: ${item.bgColor};`;
+
+        return (
+          <article
+            class:list={[
+              'announcement-banner',
+              { 'announcement-banner--no-image': !hasImage },
+              { 'announcement-banner--only-image': isOnlyImage },
+            ]}
+            style={inlineBgStyle}
+          >
+            {hasImage && (
+              <div class="announcement-banner__media">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  decoding="async"
+                  style={`object-fit: ${item.imageFit}; object-position: ${item.imagePosition};`}
+                />
+              </div>
+            )}
+
+            {hasText && (
+              <div class="announcement-banner__content" set:html={item.htmlBody} />
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<style lang="scss">
+  .announcements-section {
+    padding-top: fluid(28, 44);
+    padding-bottom: fluid(12, 20);
+  }
+
+  .announcements-list {
+    display: flex;
+    flex-direction: column;
+    gap: fluid(20, 28);
+  }
+
+  .announcement-banner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+    align-items: center;
+    gap: fluid(20, 36);
+    padding: fluid(20, 36);
+    border: 1px solid rgba(189, 162, 93, 0.55);
+    border-radius: rem(24);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+
+    &--no-image {
+      grid-template-columns: 1fr;
+    }
+
+    // Режим открытки (только картинка без текста)
+    &--only-image {
+      grid-template-columns: 1fr;
+      padding: 0;
+
+      .announcement-banner__media {
+        border-radius: 0;
+
+        img {
+          max-height: rem(540);
+          border-radius: 0;
+        }
+      }
+    }
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+
+    &__media {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      border-radius: rem(16);
+      overflow: hidden;
+
+      img {
+        display: block;
+        width: 100%;
+        max-height: rem(380);
+        border-radius: rem(16);
+      }
+    }
+
+    &__content {
+      position: relative;
+      z-index: 1;
+      font-size: fluid(15.5, 17);
+      line-height: 1.65;
+      color: #1c2b3a;
+
+      :global(h2),
+      :global(h3) {
+        margin: 0 0 rem(10);
+        font-family: var(--font-heading);
+        font-size: fluid(22, 32);
+        font-weight: 600;
+        line-height: 1.2;
+        color: #8b1e24;
+      }
+
+      :global(h4),
+      :global(h5) {
+        margin: rem(12) 0 rem(10);
+        font-family: var(--font-heading);
+        font-size: fluid(17, 20);
+        font-weight: 600;
+        line-height: 1.35;
+        color: #1c2b3a;
+      }
+
+      :global(p) {
+        margin: 0 0 rem(12);
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+
+      :global(ul),
+      :global(ol) {
+        margin: 0 0 rem(14);
+        padding-left: rem(22);
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+
+      :global(li) {
+        margin-bottom: rem(6);
+      }
+
+      :global(a) {
+        color: #8b1e24;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+</style>

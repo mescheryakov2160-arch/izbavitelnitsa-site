@@ -1,0 +1,34 @@
+@use 'sass:math';
+
+// Перевод px в rem (при базовом шрифте 16px)
+// Использование: font-size: rem(24); -> 1.5rem
+@function rem($pixel) {
+  @if math.is-unitless($pixel) {
+    @return math.div($pixel, 16) + rem;
+  } @else {
+    @error 'Не указывайте единицы измерения при передаче числа в функцию rem()';
+  }
+}
+
+// Перевод px в em
+// Использование: margin-bottom: em(16); -> 1em
+@function em($pixel, $context: 16) {
+  @if math.is-unitless($pixel) and math.is-unitless($context) {
+    @return math.div($pixel, $context) + em;
+  } @else {
+    @error 'Не указывайте единицы измерения в функции em()';
+  }
+}
+
+// Адаптивное значение (clamp) между мобильным и десктопным экраном
+// Использование: font-size: fluid(16, 32);
+@function fluid($min, $max, $min-vw: 320, $max-vw: 1440) {
+  $slope: math.div($max - $min, $max-vw - $min-vw);
+  $y-axis-intersection: -$min-vw * $slope + $min;
+
+  @return clamp(
+    #{rem($min)},
+    #{rem($y-axis-intersection)} + #{$slope * 100}vw,
+    #{rem($max)}
+  );
+}

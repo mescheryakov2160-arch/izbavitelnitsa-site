@@ -1,0 +1,142 @@
+---
+import Heading from '@/components/Heading.astro';
+import SmartImage from '@/components/SmartImage.astro';
+import { parishSummary } from '@/data/parishData';
+---
+
+<section class="parish-section" aria-labelledby="parish-section-heading">
+  <div class="container">
+    <Heading
+      id="parish-section-heading"
+      tagName="h2"
+      tagSize="h3"
+      isSectionHeader
+      href={parishSummary.linkHref}
+    >
+      Наш <span>Приход</span>
+    </Heading>
+
+    <article class="parish-card">
+      <div class="parish-card__image">
+        <SmartImage src={parishSummary.image} alt={parishSummary.title} width={600} />
+      </div>
+
+      <div class="parish-card__info">
+        <p class="parish-card__desc">{parishSummary.description}</p>
+        <a href={parishSummary.linkHref} class="parish-card__link">
+          Подробнее о приходе <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style lang="scss">
+  .parish-section {
+    padding-block: fluid(40, 64) fluid(48, 72);
+  }
+
+    .parish-card {
+    position: relative;
+    display: grid;
+    // Первая колонка (фото) занимает ровно 1/3 сетки, вторая (текст) — оставшиеся 2/3
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: fluid(16, 24); // Совпадает с gap в .cards-grid у новостей
+    align-items: stretch;
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    border-radius: rem(20);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    transition: box-shadow $transition-fast, border-color $transition-fast;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+
+    @include hover {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      border-color: rgba(189, 162, 93, 0.6);
+
+      .parish-card__image :global(img) {
+        transform: scale(1.03);
+      }
+
+      .parish-card__link {
+        color: #8b1e24;
+
+        span {
+          transform: translateX(4px);
+        }
+      }
+    }
+
+    // @include tablet {
+    //   grid-template-columns: 1fr;
+    // }
+
+    &__image {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: rem(240);
+      overflow: hidden;
+
+      @include tablet {
+        min-height: auto;
+        aspect-ratio: 16 / 10;
+      }
+
+      :global(img) {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        transition: transform 0.4s ease;
+      }
+    }
+
+    &__info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: fluid(16, 20);
+      padding: fluid(20, 36) fluid(20, 40);
+    }
+
+    &__desc {
+      margin: 0;
+      font-size: fluid(15, 16);
+      line-height: 1.65;
+      color: #374151;
+    }
+
+    &__link {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: rem(6);
+      font-size: rem(15);
+      font-weight: 600;
+      color: #1c2b3a;
+      transition: color $transition-fast;
+
+      span {
+        display: inline-block;
+        transition: transform $transition-fast;
+      }
+
+      // Делаем всю карточку кликабельной
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: inherit;
+      }
+    }
+  }
+</style>

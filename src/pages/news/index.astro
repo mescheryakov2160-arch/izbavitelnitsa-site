@@ -1,0 +1,742 @@
+---
+import Heading from '@/components/Heading.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getAllNews, getNewsBySlug } from '@/lib/news';
+
+export const prerender = false;
+
+const allNews = await getAllNews();
+
+// 1. Пагинация
+const PAGE_SIZE = 6;
+const rawPage = Number(Astro.url.searchParams.get('page') || '1');
+const totalPages = Math.max(1, Math.ceil(allNews.length / PAGE_SIZE));
+const currentPage = Math.min(Math.max(1, Number.isNaN(rawPage) ? 1 : rawPage), totalPages);
+
+const startIndex = (currentPage - 1) * PAGE_SIZE;
+const paginatedNews = allNews.slice(startIndex, startIndex + PAGE_SIZE);
+
+// 2. Открытая новость из query-параметра ?news=slug
+const selectedSlug = Astro.url.searchParams.get('news');
+const activeNews = selectedSlug ? await getNewsBySlug(selectedSlug) : null;
+const activeGallery = activeNews?.data.gallery ?? [];
+
+// Формирование URL с сохранением page и news
+const buildUrl = (params: { page?: number; news?: string | null }) => {
+  const url = new URL(Astro.url);
+  if (params.page !== undefined) {
+    params.page <= 1 ? url.searchParams.delete('page') : url.searchParams.set('page', String(params.page));
+  }
+  if (params.news !== undefined) {
+    params.news === null ? url.searchParams.delete('news') : url.searchParams.set('news', params.news);
+  }
+  return `${url.pathname}${url.search}`;
+};
+---
+
+
+<Layout title="Новости Прихода" description="Все новости и события приходской жизни">
+  <section class="news-page">
+    <div class="container">
+      <!-- Главная плашка страницы -->
+      <Heading tagName="h1" tagSize="h2" isPageHeader>
+        Новости <span>Прихода</span>
+      </Heading>
+
+      <!-- Блок открытой новости -->
+      {activeNews && (
+        <article class="featured-news" id="news-viewer">
+          <div class="featured-header">
+            <time datetime={activeNews.data.pubDate.toISOString()}>
+              {activeNews.data.pubDate.toLocaleDateString('ru-RU', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </time>
+            <a href={buildUrl({ news: null })} class="close-news">
+              <span aria-hidden="true">×</span> Закрыть новость
+            </a>
+          </div>
+
+          <h2 class="featured-title">{activeNews.data.title}</h2>
+          <p class="featured-lead">{activeNews.data.description}</p>
+
+          {activeNews.data.cover && (
+            <div class="featured-cover-wrap">
+              <img class="featured-cover" src={activeNews.data.cover} alt={activeNews.data.title} />
+            </div>
+          )}
+
+          <div class="article-body" set:html={activeNews.rendered?.html} />
+
+          {activeGallery.length > 0 && (
+            <section class="gallery-section">
+              <h3 class="gallery-title">Фотогалерея</h3>
+              <div class="gallery">
+                {activeGallery.map((src, i) => (
+                  <button
+                    type="button"
+                    class="gallery-btn"
+                    data-index={i}
+                    aria-label={`Открыть фото ${i + 1}`}
+                  >
+                    <img src={src} alt={`${activeNews.data.title} — фото ${i + 1}`} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+
+              <dialog id="lightbox" class="lightbox">
+                <div class="lightbox-inner">
+                  <div class="lb-topbar">
+                    <div class="lb-counter" id="lb-counter"></div>
+                    <div class="lb-actions">
+                      <button type="button" class="lb-icon-btn" id="lb-autoplay" aria-label="Автопрокрутка">▶</button>
+                      <button type="button" class="lb-icon-btn" id="lb-close" aria-label="Закрыть">×</button>
+                    </div>
+                  </div>
+
+                  <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Предыдущее">‹</button>
+                  <img id="lb-img" src="" alt="" />
+                  <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Следующее">›</button>
+
+                  <div class="lb-thumbs" id="lb-thumbs">
+                    {activeGallery.map((src, i) => (
+                      <button type="button" class="lb-thumb" data-index={i} aria-label={`Кадр ${i + 1}`}>
+                        <img src={src} alt="" loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </dialog>
+            </section>
+          )}
+        </article>
+      )}
+
+      <!-- Сетка всех новостей -->
+      {paginatedNews.length === 0 ? (
+        <p class="empty-news">Новостей пока нет.</p>
+      ) : (
+        <div class="news-grid">
+          {paginatedNews.map((item) => {
+            const isSelected = item.id === selectedSlug;
+            return (
+              <article class:list={['news-card', { 'is-active': isSelected }]}>
+                {item.data.cover && (
+                  <div class="news-card__img">
+                    <img src={item.data.cover} alt={item.data.title} loading="lazy" />
+                  </div>
+                )}
+                <div class="news-card__body">
+                  <time class="news-card__date" datetime={item.data.pubDate.toISOString()}>
+                    {item.data.pubDate.toLocaleDateString('ru-RU')}
+                  </time>
+                  <h3 class="news-card__title">
+                    <a href={`${buildUrl({ news: item.id })}#news-viewer`} class="news-card__link">
+                      {item.data.title}
+                    </a>
+                  </h3>
+                  <p class="news-card__desc">{item.data.description}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <!-- Пагинация -->
+      {totalPages > 1 && (
+        <nav class="pagination" aria-label="Навигация по страницам">
+          {currentPage > 1 && (
+            <a href={buildUrl({ page: currentPage - 1 })} class="page-link">← Назад</a>
+          )}
+
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+            <a
+              href={buildUrl({ page: pageNum })}
+              class:list={['page-link', { active: pageNum === currentPage }]}
+              aria-current={pageNum === currentPage ? 'page' : undefined}
+            >
+              {pageNum}
+            </a>
+          ))}
+
+          {currentPage < totalPages && (
+            <a href={buildUrl({ page: currentPage + 1 })} class="page-link">Вперёд →</a>
+          )}
+        </nav>
+      )}
+    </div>
+  </section>
+</Layout>
+<style lang="scss">
+  .news-page {
+    padding-block: fluid(24, 40) fluid(48, 80);
+  }
+
+  /* =========================================================
+     Блок открытой новости
+     ========================================================= */
+  .featured-news {
+    max-width: rem(960);
+    margin-inline: auto;
+    margin-bottom: fluid(36, 56);
+    padding: fluid(20, 36);
+    background-color: #ffffff;
+    border: 1px solid rgba(189, 162, 93, 0.5);
+    border-radius: rem(20);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    scroll-margin-top: rem(100); // Учитываем высоту липкой шапки при переходе по якорю
+  }
+
+  .featured-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: rem(12);
+    margin-bottom: rem(16);
+    padding-bottom: rem(12);
+    border-bottom: 1px solid rgba(28, 43, 58, 0.1);
+
+    time {
+      font-size: rem(14.5);
+      font-weight: 500;
+      color: #6b7280;
+    }
+  }
+
+  .close-news {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(6);
+    padding: rem(6) rem(14);
+    font-size: rem(14);
+    font-weight: 600;
+    color: #8b1e24;
+    background-color: rgba(139, 30, 36, 0.08);
+    border: 1px solid rgba(139, 30, 36, 0.25);
+    border-radius: rem(999);
+    transition: background-color $transition-fast, color $transition-fast;
+
+    @include hover {
+      background-color: #8b1e24;
+      color: #ffffff;
+    }
+  }
+
+  .featured-title {
+    margin: 0 0 rem(12);
+    font-family: var(--font-heading);
+    font-size: fluid(24, 34);
+    font-weight: 600;
+    line-height: 1.2;
+    color: #1c2b3a;
+  }
+
+  .featured-lead {
+    margin: 0 0 rem(20);
+    font-size: fluid(16, 17.5);
+    font-weight: 500;
+    line-height: 1.6;
+    color: #374151;
+  }
+
+  .featured-cover-wrap {
+    margin-bottom: rem(24);
+    border-radius: rem(14);
+    overflow: hidden;
+    background-color: #f6f6f6;
+  }
+
+  .featured-cover {
+    display: block;
+    width: 100%;
+    max-height: rem(500);
+    object-fit: cover;
+  }
+
+  .article-body {
+    font-size: fluid(15.5, 16.5);
+    line-height: 1.75;
+    color: #1f2937;
+
+    :global(p) {
+      margin-bottom: rem(16);
+    }
+
+    :global(img:not(.inline-pic)) {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: rem(20) 0;
+      border-radius: rem(12);
+    }
+
+    :global(img.inline-pic) {
+      display: inline-block;
+      vertical-align: middle;
+      max-height: 1.6em;
+      width: auto;
+      margin: 0 0.25em;
+      border-radius: rem(4);
+    }
+  }
+
+  /* =========================================================
+     Сетка карточек новостей
+     ========================================================= */
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: fluid(16, 24);
+
+    @include tablet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mobile-s {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .news-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    border-radius: rem(16);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    transition: transform $transition-fast, box-shadow $transition-fast, border-color $transition-fast;
+
+    @include hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+      border-color: rgba(189, 162, 93, 0.6);
+
+      .news-card__img img {
+        transform: scale(1.03);
+      }
+
+      .news-card__title {
+        color: #8b1e24;
+      }
+    }
+
+    &.is-active {
+      border-color: #8b1e24;
+      box-shadow: 0 0 0 2px #8b1e24;
+    }
+
+    &__img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: #f6f6f6;
+      overflow: hidden;
+
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+    }
+
+    &__body {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      gap: rem(8);
+      padding: fluid(16, 20);
+    }
+
+    &__date {
+      font-size: rem(13);
+      font-weight: 500;
+      color: #8b1e24;
+    }
+
+    &__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: rem(20);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #1c2b3a;
+      transition: color $transition-fast;
+    }
+
+    // Вся карточка кликабельна
+    &__link::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+    }
+
+    &__desc {
+      margin: 0;
+      font-size: rem(14.5);
+      line-height: 1.55;
+      color: #4b5563;
+      @include line-clamp(3); // Аккуратная обрезка длинных анонсов до 3 строк
+    }
+  }
+
+  .empty-news {
+    text-align: center;
+    padding: rem(32);
+    color: #6b7280;
+  }
+
+  /* =========================================================
+     Пагинация
+     ========================================================= */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: rem(8);
+    margin-top: fluid(32, 48);
+  }
+
+  .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: rem(40);
+    height: rem(40);
+    padding-inline: rem(14);
+    font-size: rem(15);
+    font-weight: 500;
+    color: #1c2b3a;
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.15);
+    border-radius: rem(999);
+    transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast;
+
+    @include hover {
+      border-color: #bda25d;
+      color: #8b1e24;
+    }
+
+    &.active {
+      background-color: #8b1e24;
+      color: #ffffff;
+      border-color: #8b1e24;
+    }
+  }
+
+  /* =========================================================
+     Галерея и полноэкранный слайдер (Lightbox)
+     ========================================================= */
+  .gallery-section {
+    margin-top: rem(32);
+    padding-top: rem(24);
+    border-top: 1px solid rgba(28, 43, 58, 0.12);
+  }
+
+  .gallery-title {
+    margin: 0 0 rem(16);
+    font-family: var(--font-heading);
+    font-size: rem(22);
+    color: #1c2b3a;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(rem(170), 1fr));
+    gap: rem(12);
+  }
+
+  .gallery-btn {
+    padding: 0;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    background: none;
+    cursor: zoom-in;
+    border-radius: rem(10);
+    overflow: hidden;
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+
+    @include hover {
+      border-color: #bda25d;
+
+      img {
+        transform: scale(1.04);
+      }
+    }
+  }
+
+  .lightbox {
+    border: none;
+    padding: 0;
+    margin: auto;
+    background: transparent;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    overflow: hidden;
+
+    &::backdrop {
+      background: rgba(0, 0, 0, 0.92);
+    }
+  }
+
+  .lightbox-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: rem(60) rem(16) rem(96);
+  }
+
+  .lb-topbar {
+    position: absolute;
+    top: rem(16);
+    left: rem(20);
+    right: rem(20);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+  }
+
+  .lb-counter {
+    color: #ffffff;
+    font-size: rem(15);
+    background: rgba(255, 255, 255, 0.12);
+    padding: rem(6) rem(14);
+    border-radius: rem(999);
+  }
+
+  .lb-actions {
+    display: flex;
+    gap: rem(10);
+  }
+
+  .lb-icon-btn {
+    @include square(42, true);
+    @include flex-center;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    font-size: rem(18);
+    transition: background-color $transition-fast;
+
+    @include hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    &.active {
+      background: #8b1e24;
+    }
+  }
+
+  #lb-img {
+    max-width: 90vw;
+    max-height: 100%;
+    object-fit: contain;
+    user-select: none;
+    border-radius: rem(6);
+  }
+
+  .lb-nav {
+    @include square(48, true);
+    @include flex-center;
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    font-size: rem(30);
+    transition: background-color $transition-fast;
+    z-index: 2;
+
+    @include hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    @include mobile {
+      @include square(40, true);
+      font-size: rem(24);
+    }
+  }
+
+  .lb-prev {
+    left: fluid(8, 20);
+  }
+
+  .lb-next {
+    right: fluid(8, 20);
+  }
+
+  .lb-thumbs {
+    position: absolute;
+    bottom: rem(14);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: rem(8);
+    max-width: 92vw;
+    overflow-x: auto;
+    padding: rem(6);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .lb-thumb {
+    flex: 0 0 rem(64);
+    height: rem(48);
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: rem(6);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.5;
+    background: none;
+    transition: opacity $transition-fast, border-color $transition-fast, transform $transition-fast;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @include hover {
+      opacity: 0.85;
+    }
+
+    &.active {
+      opacity: 1;
+      border-color: #bda25d;
+      transform: scale(1.06);
+    }
+  }
+</style>
+
+<script define:vars={{ activeGallery }}>
+      if (Array.isArray(activeGallery) && activeGallery.length > 0) {
+        const dialog = document.getElementById('lightbox');
+        const lbImg = document.getElementById('lb-img');
+        const lbCounter = document.getElementById('lb-counter');
+        const autoplayBtn = document.getElementById('lb-autoplay');
+        const buttons = document.querySelectorAll('.gallery-btn');
+        const thumbs = document.querySelectorAll('.lb-thumb');
+
+        let currentIndex = 0;
+        let autoplayTimer = null;
+
+        const stopAutoplay = () => {
+          if (autoplayTimer) {
+            clearInterval(autoplayTimer);
+            autoplayTimer = null;
+          }
+          if (autoplayBtn) {
+            autoplayBtn.textContent = '▶';
+            autoplayBtn.classList.remove('active');
+          }
+        };
+
+        const startAutoplay = () => {
+          stopAutoplay();
+          if (autoplayBtn) {
+            autoplayBtn.textContent = '❚❚';
+            autoplayBtn.classList.add('active');
+          }
+          autoplayTimer = setInterval(() => {
+            showSlide(currentIndex + 1, false);
+          }, 3500);
+        };
+
+        const showSlide = (index, resetTimer = true) => {
+          if (resetTimer && autoplayTimer) startAutoplay();
+
+          currentIndex = (index + activeGallery.length) % activeGallery.length;
+          lbImg.src = activeGallery[currentIndex];
+          lbCounter.textContent = `${currentIndex + 1} / ${activeGallery.length}`;
+
+          thumbs.forEach((thumb, i) => {
+            const isActive = i === currentIndex;
+            thumb.classList.toggle('active', isActive);
+            if (isActive) {
+              thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+          });
+        };
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            showSlide(Number(btn.dataset.index));
+            dialog.showModal();
+          });
+        });
+
+        thumbs.forEach((thumb) => {
+          thumb.addEventListener('click', () => {
+            showSlide(Number(thumb.dataset.index));
+          });
+        });
+
+        autoplayBtn?.addEventListener('click', () => {
+          autoplayTimer ? stopAutoplay() : startAutoplay();
+        });
+
+        document.getElementById('lb-prev')?.addEventListener('click', () => showSlide(currentIndex - 1));
+        document.getElementById('lb-next')?.addEventListener('click', () => showSlide(currentIndex + 1));
+        document.getElementById('lb-close')?.addEventListener('click', () => dialog.close());
+
+        dialog?.addEventListener('close', stopAutoplay);
+
+        dialog?.addEventListener('click', (e) => {
+          if (e.target === e.currentTarget || e.target.classList.contains('lightbox-inner')) {
+            dialog.close();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (!dialog?.open) return;
+          if (e.key === 'ArrowLeft') showSlide(currentIndex - 1);
+          if (e.key === 'ArrowRight') showSlide(currentIndex + 1);
+          if (e.key === ' ') {
+            e.preventDefault();
+            autoplayTimer ? stopAutoplay() : startAutoplay();
+          }
+        });
+
+        let touchStartX = 0;
+        dialog?.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        dialog?.addEventListener('touchend', (e) => {
+          const diff = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(diff) > 40) {
+            diff > 0 ? showSlide(currentIndex - 1) : showSlide(currentIndex + 1);
+          }
+        });
+      }
+    </script>

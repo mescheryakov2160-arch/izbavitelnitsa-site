@@ -1,0 +1,104 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import SmartImage from '@/components/SmartImage.astro';
+import devImage from '@/assets/images/in-development.png';
+---
+
+<Layout
+  title="Страница в разработке — Храм иконы Божией Матери «Избавительница»"
+  description="Раздел находится в разработке. Пожалуйста, попробуйте зайти позже."
+>
+  <section class="dev-page" aria-labelledby="dev-page-heading">
+    <div class="container dev-page__inner">
+      <h1 id="dev-page-heading" class="dev-page__sr-title">
+        Страница в разработке
+      </h1>
+
+      <div class="dev-page__media">
+        <SmartImage
+          src={devImage}
+          alt="Страница в разработке. Пожалуйста, попробуйте зайти позже"
+          width={1024}
+          loading="eager"
+          fetchpriority="high"
+          class="dev-page__img"
+        />
+      </div>
+
+      <a href="/" class="dev-page__back">
+        <span aria-hidden="true">←</span> Вернуться на главную
+      </a>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .dev-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - rem(160)); // Занимает всё пространство между шапкой и подвалом
+    padding-block: fluid(32, 64);
+    background-color: #ffffff;
+
+    &__inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: fluid(24, 36);
+      width: 100%;
+    }
+
+    &__sr-title {
+      @include visually-hidden;
+    }
+
+    &__media {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: rem(920);
+    }
+
+    &__media :global(.dev-page__img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 60vh; // Чтобы картинка вместе с кнопкой помещалась в один экран
+      object-fit: contain;
+    }
+
+    &__back {
+      display: inline-flex;
+      align-items: center;
+      gap: rem(8);
+      min-height: rem(44);
+      padding: rem(10) rem(24);
+      font-family: var(--font-heading);
+      font-size: rem(15);
+      font-weight: 600;
+      color: #8b1e24;
+      background-color: rgba(139, 30, 36, 0.06);
+      border: 1px solid rgba(189, 162, 93, 0.6);
+      border-radius: rem(999);
+      transition: background-color $transition-fast, color $transition-fast, transform $transition-fast;
+
+      span {
+        display: inline-block;
+        transition: transform $transition-fast;
+      }
+
+      @include hover {
+        background-color: #8b1e24;
+        color: #ffffff;
+        transform: translateY(-2px);
+
+        span {
+          transform: translateX(-4px);
+        }
+      }
+    }
+  }
+</style>

@@ -1,0 +1,531 @@
+---
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import matter from 'gray-matter';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+if (!slug) return Astro.redirect('/admin');
+
+const safeSlug = path.basename(slug);
+const filePath = path.join(process.cwd(), 'src', 'content', 'news', `${safeSlug}.md`);
+
+let frontmatter: Record<string, any>;
+let rawBody = '';
+
+try {
+  const raw = await fs.readFile(filePath, 'utf-8');
+  const parsed = matter(raw);
+  frontmatter = parsed.data;
+  rawBody = parsed.content.trim();
+} catch {
+  return new Response('Новость не найдена', { status: 404 });
+}
+
+const formattedDate = new Date(frontmatter.pubDate).toISOString().split('T')[0];
+const existingGallery: string[] = Array.isArray(frontmatter.gallery) ? frontmatter.gallery : [];
+---
+
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Редактирование: {frontmatter.title}</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+      .top-nav { margin-bottom: 1.5rem; }
+      .field { display: flex; flex-direction: column; margin-bottom: 1.25rem; gap: 0.4rem; }
+      label { font-weight: 600; font-size: 0.95rem; }
+      input[type="text"], input[type="date"], textarea { padding: 0.6rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+      button[type="submit"] { padding: 0.8rem 1.6rem; font-size: 1rem; background: #111; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+      button[type="submit"]:disabled { opacity: 0.6; cursor: wait; }
+
+      .alert { padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; display: none; }
+      .alert.visible { display: block; }
+      .success { color: #1b5e20; background: #e8f5e9; border: 1px solid #c8e6c9; }
+      .error { color: #b71c1c; background: #ffebee; border: 1px solid #ffcdd2; }
+
+      .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+      }
+      .preview-grid :global(.preview-item) {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+        background: #f5f5f5;
+      }
+      .preview-grid :global(.preview-item img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .preview-grid :global(.remove-btn) {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(220, 38, 38, 0.9);
+        color: #fff;
+        cursor: pointer;
+        font-weight: bold;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+  .editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.editor-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+.tab-btn {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #374151;
+}
+.tab-btn.active {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem;
+  background: #f3f4f6;
+  border: 1px solid #ccc;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+}
+.editor-toolbar button,
+.editor-toolbar select,
+.color-picker-btn {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.editor-toolbar button:hover,
+.editor-toolbar select:hover {
+  background: #e5e7eb;
+}
+.color-picker-btn input[type="color"] {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  background: #d1d5db;
+  margin: 0 0.2rem;
+}
+#body {
+  border-radius: 0 0 6px 6px;
+}
+
+/* Окно предпросмотра */
+.markdown-preview {
+  min-height: 260px;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  line-height: 1.6;
+}
+.markdown-preview :global(img:not(.inline-pic)) {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  display: block;
+}
+.markdown-preview :global(img.inline-pic) {
+  display: inline-block;
+  vertical-align: middle;
+  max-height: 1.6em;
+  width: auto;
+  margin: 0 0.25em;
+}
+    </style>
+  </head>
+  <body>
+    <div class="top-nav">
+      <a href="/admin">← Назад к списку новостей</a>
+    </div>
+
+    <h1>Редактирование новости</h1>
+
+    <div id="status-alert" class="alert"></div>
+
+    <form id="edit-form">
+      <input type="hidden" name="slug" value={safeSlug} />
+
+      <div class="field">
+        <label for="title">Заголовок</label>
+        <input type="text" id="title" name="title" value={frontmatter.title} required />
+      </div>
+
+      <div class="field">
+        <label for="pubDate">Дата создания</label>
+        <input type="date" id="pubDate" name="pubDate" value={formattedDate} required />
+      </div>
+
+      <div class="field">
+        <label for="description">Краткое описание</label>
+        <textarea id="description" name="description" rows="2" required>{frontmatter.description}</textarea>
+      </div>
+
+      <div class="field">
+        <label>Текущая обложка</label>
+        {frontmatter.cover ? (
+          <div>
+            <div class="preview-grid" style="margin-bottom:0.5rem;">
+              <div class="preview-item">
+                <img src={frontmatter.cover} alt="Текущая обложка" />
+              </div>
+            </div>
+            <label style="font-weight:normal;">
+              <input type="checkbox" name="removeCover" value="1" /> Удалить текущую обложку
+            </label>
+          </div>
+        ) : (
+          <p style="margin:0; color:#666; font-size:0.9rem;">Обложка не задана</p>
+        )}
+
+        <label for="image" style="margin-top:0.5rem;">Загрузить новую обложку (заменит текущую)</label>
+        <input type="file" id="image" name="image" accept="image/*" />
+        <div id="new-cover-preview" class="preview-grid"></div>
+      </div>
+
+      <div class="field">
+        <label>Текущая галерея (нажмите ×, чтобы удалить фото при сохранении)</label>
+        {existingGallery.length > 0 ? (
+          <div class="preview-grid" id="existing-gallery">
+            {existingGallery.map((url) => (
+              <div class="preview-item">
+                <img src={url} alt="" />
+                <input type="hidden" name="keptGallery" value={url} />
+                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p style="margin:0; color:#666; font-size:0.9rem;">В галерее пока нет фото</p>
+        )}
+
+        <label for="newGallery" style="margin-top:0.5rem;">Добавить новые фото в галерею (можно выбрать несколько)</label>
+        <input type="file" id="newGallery" name="newGallery" accept="image/*" multiple />
+        <div id="new-gallery-preview" class="preview-grid"></div>
+      </div>
+
+ <div class="field">
+  <div class="editor-header">
+    <label for="body">Текст новости</label>
+    <div class="editor-tabs">
+      <button type="button" class="tab-btn active" data-tab="write">Редактор</button>
+      <button type="button" class="tab-btn" data-tab="preview">Предпросмотр</button>
+    </div>
+  </div>
+
+  <div class="editor-toolbar" id="editor-toolbar">
+    <button type="button" data-wrap="**" title="Жирный"><b>Ж</b></button>
+    <button type="button" data-wrap="*" title="Курсив"><i>К</i></button>
+    <button type="button" data-html="u" title="Подчёркнутый"><u>Ч</u></button>
+
+    <span class="toolbar-sep"></span>
+
+    <select id="font-size-select" title="Размер выделенного текста">
+      <option value="">Размер шрифта...</option>
+      <option value="0.85rem">Мелкий (85%)</option>
+      <option value="1rem">Обычный (100%)</option>
+      <option value="1.25rem">Крупный (125%)</option>
+      <option value="1.5rem">Очень крупный (150%)</option>
+      <option value="2rem">Заголовок (200%)</option>
+    </select>
+
+    <label class="color-picker-btn" title="Цвет выделенного текста">
+      Цвет <input type="color" id="text-color-picker" value="#dc2626" />
+    </label>
+    <button type="button" id="apply-color-btn">Применить цвет</button>
+
+    <span class="toolbar-sep"></span>
+
+    <button type="button" id="insert-inline-pic-btn" title="Небольшая картинка в строку">
+      + Картинка в строку
+    </button>
+    <button type="button" id="insert-block-img-btn" title="Большое фото на ширину статьи">
+      + Фото в текст
+    </button>
+    <input type="file" id="inline-image-input" accept="image/*" style="display:none;" />
+  </div>
+
+  <!-- Для add-news.astro оставить пустым, для edit/[slug].astro вставить {rawBody} -->
+  <textarea id="body" name="body" rows="12" required>{rawBody}</textarea>
+
+  <!-- Контейнер предпросмотра -->
+  <div id="markdown-preview" class="markdown-preview" style="display:none;"></div>
+</div>
+
+
+
+      <button type="submit" id="submit-btn">Сохранить изменения</button>
+    </form>
+
+        <script>
+      import { actions } from 'astro:actions';
+      import { marked } from 'marked';
+
+      const slugInput = document.querySelector('input[name="slug"]') as HTMLInputElement;
+
+      // ==========================================
+      // 1. Предпросмотр новой обложки
+      // ==========================================
+      const coverInput = document.getElementById('image') as HTMLInputElement;
+      const newCoverPreview = document.getElementById('new-cover-preview')!;
+
+      coverInput.addEventListener('change', () => {
+        newCoverPreview.innerHTML = '';
+        const file = coverInput.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        newCoverPreview.innerHTML = `<div class="preview-item"><img src="${url}" alt="Новая обложка" /></div>`;
+      });
+
+      // ==========================================
+      // 2. Предпросмотр и удаление новых файлов в галерее
+      // ==========================================
+      const newGalleryInput = document.getElementById('newGallery') as HTMLInputElement;
+      const newGalleryPreview = document.getElementById('new-gallery-preview')!;
+      const dt = new DataTransfer();
+
+      const renderNewGallery = () => {
+        newGalleryPreview.innerHTML = '';
+        Array.from(dt.files).forEach((file, index) => {
+          const item = document.createElement('div');
+          item.className = 'preview-item';
+
+          const img = document.createElement('img');
+          img.src = URL.createObjectURL(file);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'remove-btn';
+          btn.textContent = '×';
+          btn.onclick = () => {
+            dt.items.remove(index);
+            newGalleryInput.files = dt.files;
+            renderNewGallery();
+          };
+
+          item.append(img, btn);
+          newGalleryPreview.append(item);
+        });
+      };
+
+      newGalleryInput.addEventListener('change', () => {
+        if (newGalleryInput.files) {
+          Array.from(newGalleryInput.files).forEach((file) => dt.items.add(file));
+          newGalleryInput.files = dt.files;
+          renderNewGallery();
+        }
+      });
+
+      // ==========================================
+      // 3. Редактор текста, форматирование и предпросмотр
+      // ==========================================
+      const bodyTextarea = document.getElementById('body') as HTMLTextAreaElement;
+      const previewBox = document.getElementById('markdown-preview')!;
+      const toolbar = document.getElementById('editor-toolbar')!;
+
+      const wrapSelection = (before: string, after: string) => {
+        const start = bodyTextarea.selectionStart;
+        const end = bodyTextarea.selectionEnd;
+        const selected = bodyTextarea.value.substring(start, end) || 'текст';
+        const replacement = `${before}${selected}${after}`;
+
+        bodyTextarea.value =
+          bodyTextarea.value.substring(0, start) + replacement + bodyTextarea.value.substring(end);
+        bodyTextarea.focus();
+        bodyTextarea.setSelectionRange(start + before.length, start + before.length + selected.length);
+      };
+
+      // Жирный и курсив
+      document.querySelectorAll<HTMLButtonElement>('[data-wrap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const marker = btn.dataset.wrap!;
+          wrapSelection(marker, marker);
+        });
+      });
+
+      // Подчёркивание
+      document.querySelectorAll<HTMLButtonElement>('[data-html]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.html!;
+          wrapSelection(`<${tag}>`, `</${tag}>`);
+        });
+      });
+
+      // Цвет текста
+      const colorPicker = document.getElementById('text-color-picker') as HTMLInputElement;
+      document.getElementById('apply-color-btn')?.addEventListener('click', () => {
+        wrapSelection(`<span style="color: ${colorPicker.value}">`, `</span>`);
+      });
+
+      // Размер шрифта (font-size)
+      const fontSizeSelect = document.getElementById('font-size-select') as HTMLSelectElement;
+      fontSizeSelect?.addEventListener('change', () => {
+        const size = fontSizeSelect.value;
+        if (!size) return;
+        wrapSelection(`<span style="font-size: ${size}">`, `</span>`);
+        fontSizeSelect.value = '';
+      });
+
+      // Вставка картинок в текст (в строку или на всю ширину)
+      const inlineInput = document.getElementById('inline-image-input') as HTMLInputElement;
+      let uploadMode: 'block' | 'inline' = 'block';
+
+      const triggerUpload = (mode: 'block' | 'inline') => {
+        const slugVal = slugInput?.value.trim();
+        if (!slugVal) {
+          alert('Не удалось определить slug новости.');
+          return;
+        }
+        uploadMode = mode;
+        inlineInput.click();
+      };
+
+      document.getElementById('insert-inline-pic-btn')?.addEventListener('click', () => triggerUpload('inline'));
+      document.getElementById('insert-block-img-btn')?.addEventListener('click', () => triggerUpload('block'));
+
+      inlineInput?.addEventListener('change', async () => {
+        const file = inlineInput.files?.[0];
+        const slugVal = slugInput?.value.trim();
+        if (!file || !slugVal) return;
+
+        try {
+          const fd = new FormData();
+          fd.append('slug', slugVal);
+          fd.append('file', file);
+          fd.append('mode', uploadMode);
+
+          const { data, error } = await actions.uploadInlineImage(fd);
+          if (error) {
+            alert(`Ошибка загрузки: ${error.message}`);
+          } else if (data?.markdown) {
+            const pos = bodyTextarea.selectionStart;
+            bodyTextarea.value =
+              bodyTextarea.value.substring(0, pos) + data.markdown + bodyTextarea.value.substring(pos);
+            bodyTextarea.focus();
+          }
+        } finally {
+          inlineInput.value = '';
+        }
+      });
+
+      // Переключение вкладок «Редактор» и «Предпросмотр»
+      document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const mode = btn.dataset.tab;
+
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (mode === 'preview') {
+            const rawText = bodyTextarea.value.trim();
+            previewBox.innerHTML = rawText
+              ? await marked.parse(rawText, { gfm: true, breaks: true })
+              : '<p style="color:#9ca3af;">Текст пока не введён...</p>';
+
+            bodyTextarea.style.display = 'none';
+            toolbar.style.display = 'none';
+            previewBox.style.display = 'block';
+          } else {
+            previewBox.style.display = 'none';
+            bodyTextarea.style.display = 'block';
+            toolbar.style.display = 'flex';
+            bodyTextarea.focus();
+          }
+        });
+      });
+
+      // ==========================================
+      // 4. Отправка формы без потери данных при ошибке
+      // ==========================================
+      const form = document.getElementById('edit-form') as HTMLFormElement;
+      const alertBox = document.getElementById('status-alert')!;
+      const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.className = 'alert';
+        alertBox.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Сохранение...';
+
+        try {
+          const formData = new FormData(form);
+
+          // Если новая обложка не выбрана, удаляем пустой File из FormData
+          if (!coverInput.files || coverInput.files.length === 0) {
+            formData.delete('image');
+          }
+
+          formData.delete('newGallery');
+          Array.from(dt.files).forEach((file) => {
+            formData.append('newGallery', file);
+          });
+
+          const { data, error } = await actions.updateNews(formData);
+
+          if (error) {
+            alertBox.className = 'alert error visible';
+            alertBox.textContent = `Ошибка: ${error.message}`;
+          } else if (data?.success) {
+            alertBox.className = 'alert success visible';
+            alertBox.innerHTML = `Изменения сохранены! <a href="/news/${data.slug}" target="_blank">Посмотреть на сайте →</a>`;
+            setTimeout(() => window.location.reload(), 1000);
+          }
+        } catch (err) {
+          alertBox.className = 'alert error visible';
+          alertBox.textContent = `Ошибка сети или превышен размер файлов: ${err instanceof Error ? err.message : String(err)}`;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Сохранить изменения';
+        }
+      });
+
+    </script>
+
+  </body>
+</html>

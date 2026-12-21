@@ -1,0 +1,172 @@
+---
+import BaseLayout from '@/layouts/Layout.astro';
+import Heading from '@/components/Heading.astro';
+import { resourcesList } from '@/data/resources';
+
+const officialResources = resourcesList.filter((r) => r.category === 'official');
+const mediaResources = resourcesList.filter((r) => r.category === 'media');
+---
+
+<BaseLayout title="Православные ресурсы — Храм иконы Божией Матери «Избавительница»">
+  <section class="resources-page container">
+    <Heading tagName="h1" tagSize="h2" isPageHeader>
+      Православные <span>ресурсы</span>
+    </Heading>
+
+    <!-- Блок 1: Официальные сайты -->
+    <div class="resources-group">
+      <Heading tagName="h2" tagSize="h4" class="group-title">
+        Официальные церковные сайты
+      </Heading>
+
+      <div class="resources-grid">
+        {officialResources.map((item) => (
+          <article class="resource-card">
+            <div class="resource-card__top">
+              <span class="resource-card__domain">{item.domain}</span>
+              <span class="resource-card__ext" aria-hidden="true">↗</span>
+            </div>
+            <h3 class="resource-card__title">
+              <a href={item.href} target="_blank" rel="noopener noreferrer" class="resource-card__link">
+                {item.title}
+              </a>
+            </h3>
+            <p class="resource-card__desc">{item.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Блок 2: Просветительские порталы -->
+    <div class="resources-group">
+      <Heading tagName="h2" tagSize="h4" class="group-title">
+        Библиотеки, энциклопедии и СМИ
+      </Heading>
+
+      <div class="resources-grid">
+        {mediaResources.map((item) => (
+          <article class="resource-card">
+            <div class="resource-card__top">
+              <span class="resource-card__domain">{item.domain}</span>
+              <span class="resource-card__ext" aria-hidden="true">↗</span>
+            </div>
+            <h3 class="resource-card__title">
+              <a href={item.href} target="_blank" rel="noopener noreferrer" class="resource-card__link">
+                {item.title}
+              </a>
+            </h3>
+            <p class="resource-card__desc">{item.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style lang="scss">
+  .resources-page {
+    padding-bottom: fluid(48, 80);
+  }
+
+  .resources-group {
+    margin-bottom: fluid(36, 56);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .group-title {
+    margin-bottom: rem(20);
+    color: #1c2b3a;
+  }
+
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: fluid(16, 24);
+
+    @include tablet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include mobile {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .resource-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: fluid(20, 28);
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    border-radius: rem(20);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    transition: transform $transition-fast, box-shadow $transition-fast, border-color $transition-fast;
+
+    @include hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      border-color: rgba(189, 162, 93, 0.6);
+
+      .resource-card__title {
+        color: #8b1e24;
+      }
+
+      .resource-card__ext {
+        color: #8b1e24;
+        transform: translate(2px, -2px);
+      }
+    }
+
+    &__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: rem(12);
+    }
+
+    &__domain {
+      padding: rem(4) rem(10);
+      font-size: rem(12);
+      font-weight: 500;
+      color: #8b1e24;
+      background-color: rgba(139, 30, 36, 0.08);
+      border-radius: rem(999);
+    }
+
+    &__ext {
+      font-size: rem(18);
+      color: #bda25d;
+      transition: transform $transition-fast, color $transition-fast;
+    }
+
+    &__title {
+      margin-bottom: rem(10);
+      font-family: var(--font-heading);
+      font-size: rem(22);
+      font-weight: 600;
+      line-height: 1.2;
+      color: #1c2b3a;
+      transition: color $transition-fast;
+    }
+
+    // Вся карточка кликабельна по всей площади
+    &__link::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+    }
+
+    &__desc {
+      margin: 0;
+      font-size: rem(15);
+      line-height: 1.55;
+      color: #4a5568;
+    }
+  }
+</style>

@@ -1,0 +1,191 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import SmartImage from '@/components/SmartImage.astro';
+import Heading from '@/components/Heading.astro';
+import { parishCards, formatHeadingParts } from '@/data/parishData';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const currentItem = parishCards.find((item) => item.slug === slug);
+
+if (!currentItem) {
+  return new Response('Раздел не найден', { status: 404 });
+}
+
+const heading = formatHeadingParts(currentItem.title);
+---
+
+<Layout title={`${currentItem.title} — Наш Приход`} description={currentItem.shortDesc}>
+  <article class="parish-detail">
+    <div class="container">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <ol role="list" class="breadcrumbs__list">
+          <li><a href="/">Главная</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/parish">Наш Приход</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{currentItem.title}</li>
+        </ol>
+      </nav>
+
+      <!-- Фирменная плашка заголовка страницы -->
+      <Heading tagName="h1" tagSize="h2" isPageHeader>
+        {heading.first} {heading.accent && <span>{heading.accent}</span>}
+      </Heading>
+
+      <!-- Узкая колонка (860px) для комфортного чтения статьи -->
+      <div class="detail-body">
+        <div class="detail-cover">
+          <SmartImage src={currentItem.image} alt={currentItem.title} width={960} />
+        </div>
+
+        {currentItem.content && (
+          <div class="detail-content" set:html={currentItem.content} />
+        )}
+
+        <div class="back-block">
+          <a href="/parish" class="back-btn">
+            <span aria-hidden="true">←</span> Вернуться в раздел «Наш Приход»
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+</Layout>
+
+<style lang="scss">
+  .parish-detail {
+    padding-block: fluid(24, 40) fluid(48, 80);
+  }
+
+  /* Хлебные крошки */
+  .breadcrumbs {
+    margin-bottom: rem(16);
+    font-size: rem(14);
+    color: #6b7280;
+
+    &__list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: rem(8);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      color: #374151;
+      transition: color $transition-fast;
+
+      @include hover {
+        color: #8b1e24;
+      }
+    }
+
+    [aria-current='page'] {
+      color: #8b1e24;
+      font-weight: 500;
+    }
+  }
+
+  /* Ограничиваем ширину статьи для удобного чтения (65–75 символов в строке) */
+  .detail-body {
+    max-width: rem(860);
+    margin-inline: auto;
+  }
+
+  .detail-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-height: rem(480);
+    margin-bottom: fluid(24, 36);
+    padding: rem(8);
+    background-color: #f6f6f6;
+    border: 1px solid rgba(28, 43, 58, 0.08);
+    border-radius: rem(20);
+    overflow: hidden;
+
+    :global(img) {
+      display: block;
+      width: 100%;
+      max-height: rem(464);
+      height: auto;
+      object-fit: contain;
+      border-radius: rem(14);
+    }
+  }
+
+  /* Стилизация динамического контента из set:html */
+  .detail-content {
+    font-size: fluid(16, 17);
+    line-height: 1.75;
+    color: #1f2937;
+
+    :global(p) {
+      margin-bottom: rem(18);
+    }
+
+    :global(h2),
+    :global(h3) {
+      margin-top: rem(32);
+      margin-bottom: rem(14);
+      font-family: var(--font-heading);
+      color: #1c2b3a;
+      line-height: 1.25;
+    }
+
+    :global(ul),
+    :global(ol) {
+      margin-bottom: rem(20);
+      padding-left: rem(24);
+    }
+
+    :global(li) {
+      margin-bottom: rem(8);
+    }
+
+    :global(blockquote) {
+      margin: rem(24) 0;
+      padding: rem(16) rem(20);
+      background-color: #f9fafb;
+      border-left: 3px solid #bda25d;
+      border-radius: 0 rem(12) rem(12) 0;
+      font-style: italic;
+      color: #374151;
+    }
+  }
+
+  .back-block {
+    margin-top: fluid(36, 48);
+    padding-top: rem(24);
+    border-top: 1px solid rgba(28, 43, 58, 0.12);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(8);
+    font-size: rem(15);
+    font-weight: 600;
+    color: #1c2b3a;
+    transition: color $transition-fast;
+
+    span {
+      display: inline-block;
+      transition: transform $transition-fast;
+    }
+
+    @include hover {
+      color: #8b1e24;
+
+      span {
+        transform: translateX(-4px);
+      }
+    }
+  }
+</style>

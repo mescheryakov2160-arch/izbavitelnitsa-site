@@ -1,0 +1,237 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+const headingOptions = {
+  h1: 'h1',
+  h2: 'h2',
+  h3: 'h3',
+  h4: 'h4',
+  h5: 'h5',
+  h6: 'h6',
+} as const;
+
+interface Props extends HTMLAttributes<'h1'> {
+  tagName: keyof typeof headingOptions;
+  tagSize: keyof typeof headingOptions;
+  isSectionHeader?: boolean;
+  isPageHeader?: boolean;
+  href?: string;
+}
+
+const {
+  tagName,
+  tagSize,
+  isSectionHeader = false,
+  isPageHeader = false,
+  href,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = tagName;
+---
+
+<Tag
+  class:list={[
+    'default',
+    headingOptions[tagSize],
+    {
+      'is-section-header': isSectionHeader,
+      'is-page-header': isPageHeader,
+    },
+    className,
+  ]}
+  {...rest}
+>
+  <span class="heading-text">
+    <slot />
+  </span>
+
+  {
+    href && (
+      <a href={href} class="heading-link" aria-label="Перейти в раздел">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          <polyline points="15 3 21 3 21 9" />
+          <line x1="10" y1="14" x2="21" y2="3" />
+        </svg>
+      </a>
+    )
+  }
+</Tag>
+
+<style lang="scss">
+  .default {
+    display: flex;
+    align-items: baseline;
+    gap: fluid(10, 11);
+    line-height: 1.1;
+    text-wrap: balance;
+    font-family: var(--font-heading);
+    color: #1c2b3a; // Темно-синий цвет основного текста ("Наш")
+  }
+
+  // Второе слово, обернутое в <span>, окрашивается в бордовый ("Приход")
+  .heading-text :global(span) {
+    color: #8b1e24;
+  }
+
+  // Базовая шкала размеров заголовков (вне плашек)
+  .h1 {
+    font-size: fluid(52, 60);
+  }
+  .h2 {
+    font-size: fluid(40, 48);
+  }
+  .h3 {
+    font-size: fluid(28, 36);
+  }
+  .h4 {
+    font-size: fluid(20, 24);
+  }
+  .h5 {
+    font-size: fluid(16, 20);
+  }
+  .h6 {
+    font-size: fluid(14, 18);
+  }
+
+  /* =========================================================
+     Оформление плашки (для секций и страниц)
+     ========================================================= */
+  .is-section-header,
+  .is-page-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: fluid(10, 16);
+    width: 100%;
+    padding: fluid(12, 16) fluid(16, 24);
+    background-color: #f6f6f6;
+    border-radius: rem(40);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    line-height: 1.15;
+
+    @include mobile {
+      border-radius: rem(24);
+      padding: rem(10) rem(12); // Чуть компактнее поля по бокам
+      gap: rem(8);              // Меньше зазор между крестом, текстом и иконкой ссылки
+    }
+
+    // Декоративные кресты слева и справа (теперь видны всегда, даже на 320px)
+    &::before,
+    &::after {
+      content: '';
+      flex-shrink: 0;
+      width: fluid(12, 18); // На 320px крест аккуратно сжимается до 12px
+      height: fluid(19, 28);
+      background-image: url('/images/cross.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    // На самых узких экранах (< 380px) скрываем правый крест, если есть иконка ссылки
+    // @media (max-width: 380px) {
+    //   &:has(.heading-link)::after {
+    //     display: none;
+    //   }
+    // }
+
+    // Адаптивные размеры шрифта внутри плашек
+    &.h1 {
+      font-size: fluid(26, 52);
+    }
+    &.h2 {
+      font-size: fluid(24, 44);
+    }
+    &.h3 {
+      font-size: fluid(20, 34);
+    }
+    &.h4 {
+      font-size: fluid(18, 24);
+    }
+  }
+
+  // Текстовый блок внутри плашки
+  .is-section-header .heading-text,
+  .is-page-header .heading-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+
+    // Безопасный перенос длинных слов по слогам на смартфонах
+    @include mobile {
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+    }
+
+    // Заголовок страницы без ссылки центрируется между крестами
+    .is-page-header:not(:has(.heading-link)) & {
+      text-align: center;
+    }
+  }
+
+  // Отличия заголовка секции от заголовка всей страницы
+  .is-section-header {
+    margin-bottom: fluid(24, 36);
+  }
+
+  .is-page-header {
+    margin-block: fluid(24, 40);
+    background-color: #ffffff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  // Интерактивность всей плашки при наличии ссылки
+  .is-section-header:has(.heading-link),
+  .is-page-header:has(.heading-link) {
+    cursor: pointer;
+    transition: box-shadow $transition-fast, background-color $transition-fast;
+
+    @include hover {
+      background-color: #f0f0f0;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
+
+      .heading-link {
+        color: #8b1e24;
+        svg {
+          transform: translate(2px, -2px);
+        }
+      }
+    }
+  }
+
+  // Золотистая иконка перехода справа (растягивает зону клика на всю плашку)
+  .heading-link {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #bda25d;
+    transition: transform $transition-fast, color $transition-fast;
+
+    svg {
+      width: fluid(18, 20);
+      height: fluid(18, 20);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+  }
+</style>

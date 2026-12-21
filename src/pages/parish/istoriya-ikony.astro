@@ -1,0 +1,331 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Heading from '@/components/Heading.astro';
+import SmartImage from '@/components/SmartImage.astro';
+import obraz from '@/assets/images/hero/hero-obraz.png';
+
+// Подключаем два статичных Markdown-файла (создайте их в src/data/)
+import { Content as HistoryContent } from '../../data/icon-history.md';
+import { Content as AkafistContent } from '../../data/icon-akafist.md';
+---
+
+<Layout
+  title="Икона Божией Матери «Избавительница» — История и Акафист"
+  description="История чудотворной иконы Божией Матери «Избавительница» и полный текст акафиста Пресвятой Богородице."
+>
+  <article class="icon-page">
+    <div class="container">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <ol role="list" class="breadcrumbs__list">
+          <li><a href="/">Главная</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/parish">Наш Приход</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">Икона «Избавительница»</li>
+        </ol>
+      </nav>
+
+      <Heading tagName="h1" tagSize="h2" isPageHeader>
+        Икона Божией Матери <span>«Избавительница»</span>
+      </Heading>
+
+      <div class="icon-card">
+        <!-- Образ в верхней части карточки -->
+        <div class="icon-card__hero">
+          <SmartImage
+            src={obraz}
+            alt="Икона Божией Матери «Избавительница»"
+            width={240}
+            loading="eager"
+            class="icon-card__img"
+          />
+          <p class="icon-card__feast">
+            Празднование совершается <strong>17 / 30 октября</strong>
+          </p>
+        </div>
+
+        <!-- Переключатель вкладок -->
+        <div class="icon-tabs" role="tablist" aria-label="Разделы об иконе">
+          <button
+            type="button"
+            role="tab"
+            id="tab-history"
+            aria-selected="true"
+            aria-controls="panel-history"
+            class="icon-tabs__btn is-active"
+            data-target="history"
+          >
+            История иконы
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-akafist"
+            aria-selected="false"
+            aria-controls="panel-akafist"
+            class="icon-tabs__btn"
+            data-target="akafist"
+          >
+            Акафист Богородице
+          </button>
+        </div>
+
+        <!-- Вкладка 1: История иконы -->
+        <div
+          id="panel-history"
+          role="tabpanel"
+          aria-labelledby="tab-history"
+          class="icon-panel is-active"
+        >
+          <div class="prose-content">
+            <HistoryContent />
+          </div>
+        </div>
+
+        <!-- Вкладка 2: Акафист -->
+        <div
+          id="panel-akafist"
+          role="tabpanel"
+          aria-labelledby="tab-akafist"
+          class="icon-panel"
+          hidden
+        >
+          <div class="prose-content prose-content--prayer">
+            <AkafistContent />
+          </div>
+        </div>
+
+        <div class="back-block">
+          <a href="/parish" class="back-btn">
+            <span aria-hidden="true">←</span> Вернуться в раздел «Наш Приход»
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+</Layout>
+
+<style lang="scss">
+  .icon-page {
+    padding-block: fluid(24, 40) fluid(48, 80);
+  }
+
+  .breadcrumbs {
+    margin-bottom: rem(16);
+    font-size: rem(14);
+    color: #6b7280;
+
+    &__list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: rem(8);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      color: #374151;
+      transition: color $transition-fast;
+
+      @include hover {
+        color: #8b1e24;
+      }
+    }
+
+    [aria-current='page'] {
+      color: #8b1e24;
+      font-weight: 500;
+    }
+  }
+
+  .icon-card {
+    max-width: rem(960);
+    margin-inline: auto;
+    padding: fluid(20, 40);
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    border-radius: rem(20);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+
+    &__hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: rem(12);
+      margin-bottom: fluid(24, 32);
+    }
+
+    &__hero :global(.icon-card__img) {
+      display: block;
+      width: auto;
+      max-height: rem(240);
+      object-fit: contain;
+    }
+
+    &__feast {
+      margin: 0;
+      padding: rem(6) rem(16);
+      font-size: rem(14.5);
+      color: #1c2b3a;
+      background-color: #fffdf7;
+      border: 1px solid rgba(189, 162, 93, 0.6);
+      border-radius: rem(999);
+
+      strong {
+        color: #8b1e24;
+      }
+    }
+  }
+
+  /* Вкладки переключения */
+  .icon-tabs {
+    display: flex;
+    justify-content: center;
+    gap: rem(12);
+    margin-bottom: fluid(24, 32);
+    padding-bottom: rem(16);
+    border-bottom: 1px solid rgba(28, 43, 58, 0.12);
+
+    @include mobile-s {
+      flex-direction: column;
+    }
+
+    &__btn {
+      min-height: rem(46);
+      padding: rem(10) rem(24);
+      font-family: var(--font-heading);
+      font-size: fluid(15, 17);
+      font-weight: 600;
+      color: #1c2b3a;
+      background-color: #f9fafb;
+      border: 1px solid rgba(28, 43, 58, 0.15);
+      border-radius: rem(999);
+      cursor: pointer;
+      transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast;
+
+      @include hover {
+        border-color: #bda25d;
+        color: #8b1e24;
+      }
+
+      &.is-active {
+        background-color: #8b1e24;
+        color: #ffffff;
+        border-color: #bda25d;
+        box-shadow: 0 4px 12px rgba(139, 30, 36, 0.2);
+      }
+    }
+  }
+
+  /* Контент вкладок */
+  .prose-content {
+    font-size: fluid(16, 17.5);
+    line-height: 1.75;
+    color: #1f2937;
+
+    :global(h2),
+    :global(h3) {
+      margin: rem(28) 0 rem(12);
+      font-family: var(--font-heading);
+      color: #8b1e24;
+      text-align: center;
+    }
+
+    :global(p) {
+      margin: 0 0 rem(16);
+      text-align: justify;
+    }
+
+    // Особое оформление для текста акафиста (Кондаки, Икосы, Молитва)
+    &--prayer {
+      max-width: rem(740);
+      margin-inline: auto;
+
+      :global(h3) {
+        font-size: fluid(18, 22);
+        letter-spacing: 0.03em;
+      }
+
+      :global(p) {
+        text-align: left;
+      }
+
+      :global(em) {
+        color: #8b1e24;
+        font-style: italic;
+      }
+    }
+  }
+
+  .back-block {
+    margin-top: fluid(32, 44);
+    padding-top: rem(24);
+    border-top: 1px solid rgba(28, 43, 58, 0.12);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(8);
+    font-size: rem(15);
+    font-weight: 600;
+    color: #1c2b3a;
+    transition: color $transition-fast;
+
+    span {
+      display: inline-block;
+      transition: transform $transition-fast;
+    }
+
+    @include hover {
+      color: #8b1e24;
+
+      span {
+        transform: translateX(-4px);
+      }
+    }
+  }
+</style>
+
+<script>
+  const initIconTabs = () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.icon-tabs__btn');
+    const panels = document.querySelectorAll<HTMLElement>('.icon-panel');
+    if (!buttons.length) return;
+
+    const activateTab = (targetName: string) => {
+      buttons.forEach((btn) => {
+        const isMatch = btn.dataset.target === targetName;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-selected', String(isMatch));
+      });
+
+      panels.forEach((panel) => {
+        const isMatch = panel.id === `panel-${targetName}`;
+        panel.classList.toggle('is-active', isMatch);
+        panel.hidden = !isMatch;
+      });
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        if (!target) return;
+        activateTab(target);
+        history.replaceState(null, '', `#${target}`);
+      });
+    });
+
+    // Если перешли по прямой ссылке /parish/istoriya-ikony#akafist — сразу открываем вкладку Акафиста
+    if (window.location.hash === '#akafist') {
+      activateTab('akafist');
+    }
+  };
+
+  initIconTabs();
+  document.addEventListener('astro:after-swap', initIconTabs);
+</script>

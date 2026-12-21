@@ -1,0 +1,224 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import SmartImage from '@/components/SmartImage.astro';
+
+import layer from '@/assets/images/hero/layer-1.jpg';
+import obraz from '@/assets/images/hero/hero-obraz.png';
+import temple from '@/assets/images/hero/hero-temple.png';
+
+// Явно устанавливаем HTTP-статус 404 для SSR-режима
+Astro.response.status = 404;
+---
+
+<Layout
+  title="404 — Страница не найдена | Храм иконы Божией Матери «Избавительница»"
+  description="Запрашиваемая страница не найдена"
+>
+  <section aria-labelledby="error-404-title" class="hero-404">
+    <!-- Фоновое изображение -->
+    <SmartImage
+      src={layer}
+      alt=""
+      aria-hidden="true"
+      width={1600}
+      loading="eager"
+      fetchpriority="high"
+      class="hero-404__bg"
+    />
+
+    <div class="container hero-404__inner">
+      <!-- 1. Верх: Икона по центру -->
+      <div class="hero-404__icon">
+        <SmartImage
+          src={obraz}
+          alt="Икона Божией Матери «Избавительница»"
+          width={420}
+          loading="eager"
+          fetchpriority="high"
+          class="hero-404__icon-img"
+        />
+      </div>
+
+      <!-- 2. Центр: Сообщение об ошибке и кнопка возврата -->
+      <div class="hero-404__content">
+        <span class="hero-404__code" aria-hidden="true">404</span>
+        <h1 id="error-404-title" class="hero-404__title">
+          Страница не найдена
+        </h1>
+        <p class="hero-404__text">
+          Возможно, эта страница была удалена, перенесена по другому адресу или в ссылке допущена опечатка.
+        </p>
+
+        <a href="/" class="hero-404__btn">
+          Вернуться на главную
+        </a>
+      </div>
+
+      <!-- 3. Низ: Силуэт храма по центру -->
+      <div class="hero-404__temple">
+        <SmartImage
+          src={temple}
+          alt="Храм иконы Божией Матери «Избавительница»"
+          width={320}
+          loading="eager"
+          class="hero-404__temple-img"
+        />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .hero-404 {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100vh - rem(70));
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: fluid(24, 40);
+    padding-bottom: 0;
+    overflow: hidden;
+    text-align: center;
+
+    // Плавный переход к цвету подвала в самом низу
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: rem(120);
+      background: linear-gradient(
+        to bottom,
+        rgba(249, 247, 242, 0) 0%,
+        rgba(249, 247, 242, 0.75) 65%,
+        var(--color-light) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    &__bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+
+    &__inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      flex-grow: 1;
+      gap: fluid(16, 28);
+      width: 100%;
+    }
+
+    &__icon,
+    &__temple {
+      @include flex-center();
+    }
+
+    &__icon-img {
+      display: block;
+      width: auto;
+      height: clamp(200px, 28vh, 320px);
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    &__temple-img {
+      display: block;
+      width: auto;
+      height: clamp(150px, 23vh, 250px);
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: rem(580);
+      padding-inline: rem(16);
+    }
+
+    &__code {
+      font-family: var(--font-accent);
+      font-size: fluid(48, 84);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: em(4);
+      color: #8b1e24;
+      text-shadow: 0 rem(2) rem(8) rgba(255, 255, 255, 0.85);
+      margin-bottom: rem(8);
+    }
+
+    &__title {
+      margin: 0 0 rem(12);
+      font-family: var(--font-heading);
+      font-size: fluid(24, 38);
+      font-weight: 600;
+      line-height: 1.2;
+      color: #1c2b3a;
+      text-shadow: 0 rem(1) rem(4) rgba(255, 255, 255, 0.7);
+    }
+
+    &__text {
+      margin: 0 0 fluid(20, 28);
+      font-size: fluid(15, 17);
+      line-height: 1.6;
+      color: #374151;
+      background-color: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(4px);
+      padding: rem(10) rem(18);
+      border-radius: rem(12);
+    }
+
+    /* Фирменная бордовая кнопка с двойной золотой рамкой (как в Hero) */
+    &__btn {
+      @include flex-center(true);
+      position: relative;
+      min-height: rem(48);
+      padding: rem(12) rem(28);
+      font-family: var(--font-accent);
+      font-size: fluid(14, 16);
+      letter-spacing: em(1);
+      text-align: center;
+      color: #fffdf7;
+      background: radial-gradient(circle at 50% 50%, #8b0000 0%, #671126 100%);
+      border: rem(1.5) solid var(--color-gold);
+      border-radius: rem(10);
+      box-shadow: 0 rem(4) rem(14) rgba(92, 12, 16, 0.28);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: rem(3.5);
+        border: rem(1) solid var(--color-gold);
+        border-radius: rem(7);
+        pointer-events: none;
+        transition: border-color 0.25s ease;
+      }
+
+      @include hover {
+        transform: translateY(rem(-2));
+        box-shadow:
+          0 rem(6) rem(20) rgba(92, 12, 16, 0.4),
+          0 0 rem(10) rgba(201, 162, 82, 0.35);
+
+        &::before {
+          border-color: #f3dba4;
+        }
+      }
+    }
+  }
+</style>

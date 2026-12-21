@@ -1,0 +1,588 @@
+---
+export const prerender = false;
+---
+
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Добавить новость</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #1a1a1a;
+      }
+      .top-nav {
+        margin-bottom: 1.5rem;
+      }
+      .top-nav a {
+        color: #374151;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .top-nav a:hover {
+        text-decoration: underline;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.25rem;
+        gap: 0.4rem;
+      }
+      label {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      input[type='text'],
+      input[type='date'],
+      textarea {
+        padding: 0.6rem;
+        font-size: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-family: inherit;
+      }
+      button[type='submit'] {
+        padding: 0.8rem 1.6rem;
+        font-size: 1rem;
+        background: #111;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      button[type='submit']:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .alert {
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        display: none;
+      }
+      .alert.visible {
+        display: block;
+      }
+      .success {
+        color: #1b5e20;
+        background: #e8f5e9;
+        border: 1px solid #c8e6c9;
+      }
+      .error {
+        color: #b71c1c;
+        background: #ffebee;
+        border: 1px solid #ffcdd2;
+      }
+
+      /* Превью обложки и галереи */
+      .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+      }
+      .preview-grid :global(.preview-item) {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+        background: #f5f5f5;
+      }
+      .preview-grid :global(.preview-item img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .preview-grid :global(.remove-btn) {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(220, 38, 38, 0.9);
+        color: #fff;
+        cursor: pointer;
+        font-weight: bold;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Редактор текста */
+      .editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .editor-tabs {
+        display: flex;
+        gap: 0.25rem;
+      }
+      .tab-btn {
+        padding: 0.35rem 0.85rem;
+        font-size: 0.85rem;
+        background: #f3f4f6;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        cursor: pointer;
+        color: #374151;
+      }
+      .tab-btn.active {
+        background: #111;
+        color: #fff;
+        border-color: #111;
+      }
+
+      .editor-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem;
+        background: #f3f4f6;
+        border: 1px solid #ccc;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+      }
+      .editor-toolbar button,
+      .editor-toolbar select,
+      .color-picker-btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.85rem;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .editor-toolbar button:hover,
+      .editor-toolbar select:hover {
+        background: #e5e7eb;
+      }
+      .color-picker-btn input[type='color'] {
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+      .toolbar-sep {
+        width: 1px;
+        height: 20px;
+        background: #d1d5db;
+        margin: 0 0.2rem;
+      }
+      #body {
+        border-radius: 0 0 6px 6px;
+      }
+
+      /* Окно предпросмотра */
+      .markdown-preview {
+        min-height: 260px;
+        padding: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background: #fff;
+        line-height: 1.6;
+      }
+      .markdown-preview :global(img:not(.inline-pic)) {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 0.75rem 0;
+        display: block;
+      }
+      .markdown-preview :global(img.inline-pic) {
+        display: inline-block;
+        vertical-align: middle;
+        max-height: 1.6em;
+        width: auto;
+        margin: 0 0.25em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-nav">
+      <a href="/admin">← Назад к списку новостей</a>
+    </div>
+
+    <h1>Новая публикация</h1>
+
+    <div id="status-alert" class="alert"></div>
+
+    <form id="news-form">
+      <div class="field">
+        <label for="title">Заголовок</label>
+        <input type="text" id="title" name="title" required />
+      </div>
+
+      <div class="field">
+        <label for="slug">Slug (URL)</label>
+        <input type="text" id="slug" name="slug" pattern="[a-z0-9-]+" required />
+      </div>
+
+      <div class="field">
+        <label for="pubDate">Дата создания</label>
+        <input
+          type="date"
+          id="pubDate"
+          name="pubDate"
+          value={new Date().toISOString().split('T')[0]}
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="description">Краткое описание</label>
+        <textarea id="description" name="description" rows="2" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="image">Обложка</label>
+        <input type="file" id="image" name="image" accept="image/*" />
+        <div id="cover-preview" class="preview-grid"></div>
+      </div>
+
+      <div class="field">
+        <label for="gallery">Галерея изображений (можно выбрать несколько)</label>
+        <input type="file" id="gallery" name="gallery" accept="image/*" multiple />
+        <div id="gallery-preview" class="preview-grid"></div>
+      </div>
+
+      <div class="field">
+        <div class="editor-header">
+          <label for="body">Текст новости</label>
+          <div class="editor-tabs">
+            <button type="button" class="tab-btn active" data-tab="write">Редактор</button>
+            <button type="button" class="tab-btn" data-tab="preview">Предпросмотр</button>
+          </div>
+        </div>
+
+        <div class="editor-toolbar" id="editor-toolbar">
+          <button type="button" data-wrap="**" title="Жирный"><b>Ж</b></button>
+          <button type="button" data-wrap="*" title="Курсив"><i>К</i></button>
+          <button type="button" data-html="u" title="Подчёркнутый"><u>Ч</u></button>
+
+          <span class="toolbar-sep"></span>
+
+          <select id="font-size-select" title="Размер выделенного текста">
+            <option value="">Размер шрифта...</option>
+            <option value="0.85rem">Мелкий (85%)</option>
+            <option value="1rem">Обычный (100%)</option>
+            <option value="1.25rem">Крупный (125%)</option>
+            <option value="1.5rem">Очень крупный (150%)</option>
+            <option value="2rem">Заголовок (200%)</option>
+          </select>
+
+          <label class="color-picker-btn" title="Цвет выделенного текста">
+            Цвет <input type="color" id="text-color-picker" value="#dc2626" />
+          </label>
+          <button type="button" id="apply-color-btn">Применить цвет</button>
+
+          <span class="toolbar-sep"></span>
+
+          <button type="button" id="insert-inline-pic-btn" title="Небольшая картинка в строку">
+            + Картинка в строку
+          </button>
+          <button type="button" id="insert-block-img-btn" title="Большое фото на ширину статьи">
+            + Фото в текст
+          </button>
+          <input type="file" id="inline-image-input" accept="image/*" style="display:none;" />
+        </div>
+
+        <textarea id="body" name="body" rows="12" required></textarea>
+        <div id="markdown-preview" class="markdown-preview" style="display:none;"></div>
+      </div>
+
+      <button type="submit" id="submit-btn">Опубликовать новость</button>
+    </form>
+    <script>
+      import { actions } from 'astro:actions';
+      import { marked } from 'marked';
+
+      // ==========================================
+      // 1. Автогенерация slug из заголовка
+      // ==========================================
+      const titleInput = document.getElementById('title') as HTMLInputElement;
+      const slugInput = document.getElementById('slug') as HTMLInputElement;
+      let slugManuallyEdited = false;
+
+      slugInput.addEventListener('input', () => {
+        slugManuallyEdited = true;
+      });
+
+      const translit = (str: string) => {
+        const map: Record<string, string> = {
+          а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i',
+          й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't',
+          у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y',
+          ь: '', э: 'e', ю: 'yu', я: 'ya',
+        };
+        return str
+          .toLowerCase()
+          .split('')
+          .map((c) => map[c] ?? c)
+          .join('')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      };
+
+      titleInput.addEventListener('input', () => {
+        if (!slugManuallyEdited) {
+          slugInput.value = translit(titleInput.value);
+        }
+      });
+
+      // ==========================================
+      // 2. Предпросмотр и сброс обложки
+      // ==========================================
+      const coverInput = document.getElementById('image') as HTMLInputElement;
+      const coverPreview = document.getElementById('cover-preview')!;
+
+      coverInput.addEventListener('change', () => {
+        coverPreview.innerHTML = '';
+        const file = coverInput.files?.[0];
+        if (!file) return;
+
+        const item = document.createElement('div');
+        item.className = 'preview-item';
+
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.alt = 'Обложка';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'remove-btn';
+        btn.textContent = '×';
+        btn.title = 'Убрать обложку';
+        btn.onclick = () => {
+          coverInput.value = '';
+          coverPreview.innerHTML = '';
+        };
+
+        item.append(img, btn);
+        coverPreview.append(item);
+      });
+
+      // ==========================================
+      // 3. Предпросмотр и удаление фото в галерее
+      // ==========================================
+      const galleryInput = document.getElementById('gallery') as HTMLInputElement;
+      const galleryPreview = document.getElementById('gallery-preview')!;
+      const dt = new DataTransfer();
+
+      const renderGallery = () => {
+        galleryPreview.innerHTML = '';
+        Array.from(dt.files).forEach((file, index) => {
+          const item = document.createElement('div');
+          item.className = 'preview-item';
+
+          const img = document.createElement('img');
+          img.src = URL.createObjectURL(file);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'remove-btn';
+          btn.textContent = '×';
+          btn.onclick = () => {
+            dt.items.remove(index);
+            galleryInput.files = dt.files;
+            renderGallery();
+          };
+
+          item.append(img, btn);
+          galleryPreview.append(item);
+        });
+      };
+
+      galleryInput.addEventListener('change', () => {
+        if (galleryInput.files) {
+          Array.from(galleryInput.files).forEach((file) => dt.items.add(file));
+          galleryInput.files = dt.files;
+          renderGallery();
+        }
+      });
+      // ==========================================
+      // 4. Редактор текста, форматирование и предпросмотр
+      // ==========================================
+      const bodyTextarea = document.getElementById('body') as HTMLTextAreaElement;
+      const previewBox = document.getElementById('markdown-preview')!;
+      const toolbar = document.getElementById('editor-toolbar')!;
+
+      const wrapSelection = (before: string, after: string) => {
+        const start = bodyTextarea.selectionStart;
+        const end = bodyTextarea.selectionEnd;
+        const selected = bodyTextarea.value.substring(start, end) || 'текст';
+        const replacement = `${before}${selected}${after}`;
+
+        bodyTextarea.value =
+          bodyTextarea.value.substring(0, start) + replacement + bodyTextarea.value.substring(end);
+        bodyTextarea.focus();
+        bodyTextarea.setSelectionRange(start + before.length, start + before.length + selected.length);
+      };
+
+      document.querySelectorAll<HTMLButtonElement>('[data-wrap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const marker = btn.dataset.wrap!;
+          wrapSelection(marker, marker);
+        });
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('[data-html]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.html!;
+          wrapSelection(`<${tag}>`, `</${tag}>`);
+        });
+      });
+
+      const colorPicker = document.getElementById('text-color-picker') as HTMLInputElement;
+      document.getElementById('apply-color-btn')?.addEventListener('click', () => {
+        wrapSelection(`<span style="color: ${colorPicker.value}">`, `</span>`);
+      });
+
+      const fontSizeSelect = document.getElementById('font-size-select') as HTMLSelectElement;
+      fontSizeSelect?.addEventListener('change', () => {
+        const size = fontSizeSelect.value;
+        if (!size) return;
+        wrapSelection(`<span style="font-size: ${size}">`, `</span>`);
+        fontSizeSelect.value = '';
+      });
+
+      const inlineInput = document.getElementById('inline-image-input') as HTMLInputElement;
+      let uploadMode: 'block' | 'inline' = 'block';
+
+      const triggerUpload = (mode: 'block' | 'inline') => {
+        const slugVal = slugInput.value.trim();
+        if (!slugVal) {
+          alert('Сначала заполните заголовок или slug новости.');
+          return;
+        }
+        uploadMode = mode;
+        inlineInput.click();
+      };
+
+      document.getElementById('insert-inline-pic-btn')?.addEventListener('click', () => triggerUpload('inline'));
+      document.getElementById('insert-block-img-btn')?.addEventListener('click', () => triggerUpload('block'));
+
+      inlineInput?.addEventListener('change', async () => {
+        const file = inlineInput.files?.[0];
+        const slugVal = slugInput.value.trim();
+        if (!file || !slugVal) return;
+
+        try {
+          const fd = new FormData();
+          fd.append('slug', slugVal);
+          fd.append('file', file);
+          fd.append('mode', uploadMode);
+
+          const { data, error } = await actions.uploadInlineImage(fd);
+          if (error) {
+            alert(`Ошибка загрузки: ${error.message}`);
+          } else if (data?.markdown) {
+            slugManuallyEdited = true;
+            const pos = bodyTextarea.selectionStart;
+            bodyTextarea.value =
+              bodyTextarea.value.substring(0, pos) + data.markdown + bodyTextarea.value.substring(pos);
+            bodyTextarea.focus();
+          }
+        } finally {
+          inlineInput.value = '';
+        }
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const mode = btn.dataset.tab;
+
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (mode === 'preview') {
+            const rawText = bodyTextarea.value.trim();
+            previewBox.innerHTML = rawText
+              ? await marked.parse(rawText, { gfm: true, breaks: true })
+              : '<p style="color:#9ca3af;">Текст пока не введён...</p>';
+
+            bodyTextarea.style.display = 'none';
+            toolbar.style.display = 'none';
+            previewBox.style.display = 'block';
+          } else {
+            previewBox.style.display = 'none';
+            bodyTextarea.style.display = 'block';
+            toolbar.style.display = 'flex';
+            bodyTextarea.focus();
+          }
+        });
+      });
+
+      // ==========================================
+      // 5. Отправка формы
+      // ==========================================
+      const form = document.getElementById('news-form') as HTMLFormElement;
+      const alertBox = document.getElementById('status-alert')!;
+      const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.className = 'alert';
+        alertBox.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Сохранение...';
+
+        try {
+          const formData = new FormData(form);
+
+          if (!coverInput.files || coverInput.files.length === 0) {
+            formData.delete('image');
+          }
+
+          formData.delete('gallery');
+          Array.from(dt.files).forEach((file) => {
+            formData.append('gallery', file);
+          });
+
+          const { data, error } = await actions.createNews(formData);
+
+          if (error) {
+            alertBox.className = 'alert error visible';
+            alertBox.textContent = `Ошибка: ${error.message}`;
+          } else if (data?.success) {
+            alertBox.className = 'alert success visible';
+            alertBox.innerHTML = `Новость опубликована! <a href="/news/${data.slug}" target="_blank">Открыть страницу новости →</a>`;
+            form.reset();
+            coverPreview.innerHTML = '';
+            galleryPreview.innerHTML = '';
+            previewBox.innerHTML = '';
+            while (dt.items.length > 0) dt.items.remove(0);
+            slugManuallyEdited = false;
+          }
+        } catch (err) {
+          alertBox.className = 'alert error visible';
+          alertBox.textContent = `Ошибка сети или превышен размер файлов: ${err instanceof Error ? err.message : String(err)}`;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Опубликовать новость';
+        }
+      });
+    </script>
+  </body>
+</html>

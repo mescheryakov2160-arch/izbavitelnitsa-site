@@ -1,0 +1,276 @@
+---
+import Heading from '@/components/Heading.astro';
+import Layout from '@/layouts/Layout.astro';
+
+const contactInfo = {
+  templeName: 'Храм иконы Божией Матери «Избавительница»',
+  legalName:
+    'Местная религиозная организация православный Приход храма иконы Божией Матери «Избавительница» г. Ростова-на-Дону',
+  rector: 'Протоиерей Андрей Николаевич Кузнецов',
+  city: 'г. Ростов-на-Дону',
+  address: 'ул. Мечникова, 43А',
+  hoursTitle: 'Ежедневно',
+  hoursTime: 'с 08:00 до 18:00',
+  phoneDisplay: '+7 (903) 401-03-12',
+  phoneHref: 'tel:+79034010312',
+  email: 'izbavitelnica@bk.ru',
+};
+---
+
+<Layout
+  title="Контакты — Храм «Избавительница»"
+  description="Адрес, телефон, время работы и схема проезда к храму иконы Божией Матери «Избавительница» в г. Ростове-на-Дону."
+>
+  <section class="contacts-page">
+    <div class="container">
+      <Heading tagName="h1" tagSize="h2" isPageHeader>
+        Контактная <span>информация</span>
+      </Heading>
+
+      <header class="temple-header">
+        <h2 class="temple-header__title">{contactInfo.templeName}</h2>
+        <p class="temple-header__legal">{contactInfo.legalName}</p>
+      </header>
+
+      <div class="contacts-layout">
+        <!-- Левая колонка: карточка с реквизитами и связью -->
+        <div class="info-card">
+          <div class="info-block">
+            <span class="info-block__label">Настоятель храма</span>
+            <p class="info-block__value info-block__value--strong">
+              {contactInfo.rector}
+            </p>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-block">
+              <span class="info-block__label">Адрес</span>
+              <p class="info-block__value">
+                {contactInfo.city}<br />
+                <strong>{contactInfo.address}</strong>
+              </p>
+            </div>
+
+            <div class="info-block">
+              <span class="info-block__label">Храм открыт</span>
+              <p class="info-block__value">
+                {contactInfo.hoursTitle}<br />
+                <strong>{contactInfo.hoursTime}</strong>
+              </p>
+            </div>
+
+            <div class="info-block">
+              <span class="info-block__label">Телефон</span>
+              <p class="info-block__value">
+                <a href={contactInfo.phoneHref} class="contact-link">
+                  {contactInfo.phoneDisplay}
+                </a>
+              </p>
+            </div>
+
+            <div class="info-block">
+              <span class="info-block__label">Электронная почта</span>
+              <p class="info-block__value">
+                <a href={`mailto:${contactInfo.email}`} class="contact-link">
+                  {contactInfo.email}
+                </a>
+              </p>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <a href="/parish/raspisanie-bogosluzheniy" class="btn btn--primary">
+              Расписание богослужений
+            </a>
+            <a href="/help" class="btn btn--secondary">
+              Помощь храму
+            </a>
+          </div>
+        </div>
+
+        <!-- Правая колонка: интерактивная карта Яндекс.Карт -->
+        <div class="map-card">
+          <iframe
+            src="https://yandex.ru/map-widget/v1/?lang=ru_RU&scroll=false&source=constructor-api&um=constructor%3Aa62e5426487e2a92bdc1cc2600939fdf6e14b2376b04b4f81280e6d3c8be92f1"
+            width="100%"
+            height="100%"
+            frameborder="0"
+            allowfullscreen
+            loading="lazy"
+            title="Карта проезда: г. Ростов-на-Дону, ул. Мечникова, 43А"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .contacts-page {
+    padding-block: fluid(24, 40) fluid(48, 80);
+  }
+
+  .temple-header {
+    margin-bottom: fluid(24, 36);
+
+    &__title {
+      margin: 0 0 rem(6);
+      font-family: var(--font-heading);
+      font-size: fluid(20, 26);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #1c2b3a;
+    }
+
+    &__legal {
+      margin: 0;
+      font-size: fluid(14, 15.5);
+      font-style: italic;
+      line-height: 1.5;
+      color: #6b7280;
+    }
+  }
+
+  .contacts-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: fluid(20, 32);
+    align-items: stretch;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .info-card {
+    display: flex;
+    flex-direction: column;
+    gap: fluid(20, 24);
+    padding: fluid(20, 32);
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    border-radius: rem(20);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: fluid(16, 24);
+
+    @include mobile-s {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .info-block {
+    display: flex;
+    flex-direction: column;
+    gap: rem(4);
+
+    &__label {
+      font-size: rem(12.5);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #8b1e24;
+    }
+
+    &__value {
+      margin: 0;
+      font-size: fluid(15.5, 16.5);
+      line-height: 1.5;
+      color: #1c2b3a;
+
+      &--strong {
+        font-family: var(--font-heading);
+        font-size: fluid(18, 21);
+        font-weight: 600;
+      }
+    }
+  }
+
+  .contact-link {
+    font-size: fluid(16, 17.5);
+    font-weight: 600;
+    color: #1c2b3a;
+    overflow-wrap: anywhere;
+    transition: color $transition-fast;
+
+    @include hover {
+      color: #8b1e24;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .action-buttons {
+    margin-top: auto;
+    padding-top: rem(20);
+    border-top: 1px solid rgba(28, 43, 58, 0.1);
+    display: flex;
+    flex-wrap: wrap;
+    gap: rem(12);
+
+    @include mobile-s {
+      flex-direction: column;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: rem(44);
+    padding: rem(10) rem(22);
+    border-radius: rem(999);
+    font-size: rem(15);
+    font-weight: 600;
+    transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast, transform $transition-fast;
+
+    @include mobile-s {
+      width: 100%;
+    }
+
+    &--primary {
+      background-color: #8b1e24;
+      color: #ffffff;
+      border: 1px solid #bda25d;
+      box-shadow: 0 4px 12px rgba(139, 30, 36, 0.18);
+
+      @include hover {
+        background-color: #6d151a;
+        transform: translateY(-2px);
+      }
+    }
+
+    &--secondary {
+      background-color: rgba(189, 162, 93, 0.12);
+      color: #1c2b3a;
+      border: 1px solid rgba(189, 162, 93, 0.7);
+
+      @include hover {
+        background-color: rgba(189, 162, 93, 0.25);
+        color: #8b1e24;
+        transform: translateY(-2px);
+      }
+    }
+  }
+
+  .map-card {
+    min-height: rem(380);
+    background-color: #f6f6f6;
+    border: 1px solid rgba(28, 43, 58, 0.12);
+    border-radius: rem(20);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+
+    @include tablet {
+      min-height: rem(340);
+    }
+
+    @include mobile-s {
+      min-height: rem(280);
+    }
+  }
+</style>

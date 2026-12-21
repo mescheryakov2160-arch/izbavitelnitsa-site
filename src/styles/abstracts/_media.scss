@@ -1,0 +1,52 @@
+// Брейкпоинты
+$desktop-l: 1440.98px;
+$laptop: 1279.98px;
+$tablet: 991.98px;
+$mobile: 767.98px;
+$mobile-s: 480.98px;
+
+// Миксины медиа-запросов
+@mixin desktop-l {
+  @media (max-width: $desktop-l) {
+    @content;
+  }
+}
+
+@mixin laptop {
+  @media (max-width: $laptop) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (max-width: $tablet) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media (max-width: $mobile) {
+    @content;
+  }
+}
+
+@mixin mobile-s {
+  @media (max-width: $mobile-s) {
+    @content;
+  }
+}
+
+// Ховер только для устройств с мышью (чтобы не залипало на телефонах)
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+
+  @media (hover: none) {
+    &:active {
+      @content;
+    }
+  }
+}

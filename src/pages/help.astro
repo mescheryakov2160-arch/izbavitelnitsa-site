@@ -1,0 +1,504 @@
+---
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import Layout from '@/layouts/Layout.astro';
+import Heading from '@/components/Heading.astro';
+import rows from '../data/requisites.json';
+
+const qrPublicPath = '/images/qr-sbp.png';
+const qrDiskPath = path.join(process.cwd(), 'public', 'images', 'qr-sbp.png');
+
+let hasQrImage = false;
+try {
+  await fs.access(qrDiskPath);
+  hasQrImage = true;
+} catch {
+  hasQrImage = false;
+}
+
+// Собираем полный текст реквизитов для кнопки «Скопировать всё»
+const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
+---
+
+<Layout
+  title="Помощь храму — Храм иконы Божией Матери «Избавительница»"
+  description="Банковские реквизиты, пожертвование по QR-коду СБП и контакты свечной лавки храма иконы Божией Матери «Избавительница»."
+>
+  <section class="help-page">
+    <div class="container">
+      <Heading tagName="h1" tagSize="h2" isPageHeader>
+        Помощь <span>храму</span>
+      </Heading>
+
+      <!-- Блок обращения к прихожанам и благотворителям -->
+      <div class="appeal-card">
+        <div class="appeal-card__head">
+          <h2 class="appeal-card__title">Дорогие братья и сестры!</h2>
+          <p class="appeal-card__lead">
+            Сердечно молим Вас! Помогите воздвигнуть святыню — Православный храм в честь иконы Божией Матери «Избавительница»!
+          </p>
+        </div>
+
+        <div class="appeal-card__body">
+          <p>
+            На территории Научно-исследовательского института акушерства и педиатрии Ростовского государственного медицинского университета Минздрава России (НИИАП РГМУ) продолжается благоустройство и возведение православного храма в честь иконы Божией Матери «Избавительница».
+          </p>
+          <p>
+            В жизни каждого человека неизбежно наступают моменты, когда больше всего требуется избавление от страданий, тяжких скорбей и утрат. У нас появилась уникальная возможность обратиться с молитвенной просьбой к Матушке Богородице, Царице Небесной, Избавительнице от бед и несчастий, попросить Её о помощи, заступничестве и даровании здоровья нам и нашим близким.
+          </p>
+          <p>
+            Приходской совет и попечительский совет храма обращаются ко всем неравнодушным людям с просьбой сотворить милость и поддержать благое дело созидания Дома Божия.
+          </p>
+        </div>
+
+        <div class="appeal-card__note">
+          <span class="appeal-card__note-icon" aria-hidden="true">☦</span>
+          <p>
+            Пожертвования можно оставлять в <strong>свечной лавке Храма</strong> (г.&nbsp;Ростов-на-Дону, ул.&nbsp;Мечникова, 43А, ежедневно с&nbsp;08:00 до&nbsp;18:00) или перечислять на расчётный счёт Прихода.
+          </p>
+        </div>
+      </div>
+
+      <!-- Основная сетка: Реквизиты слева + QR и Свечная лавка справа -->
+      <div class="help-grid">
+        <!-- Левая колонка: Реквизиты -->
+        <div class="card requisites-card">
+          <div class="card__header">
+            <h3 class="card__title">Реквизиты для перечисления средств</h3>
+            <button
+              type="button"
+              class="copy-btn copy-btn--all"
+              data-copy={fullRequisitesText}
+              title="Скопировать все реквизиты разом"
+            >
+              Скопировать всё
+            </button>
+          </div>
+
+          <dl class="req-list">
+            {rows.map((row) => (
+              <div class="req-row">
+                <dt class="req-row__label">{row.label}</dt>
+                <dd class="req-row__content">
+                  <span class="req-row__val">{row.value}</span>
+                  {row.copyable && (
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      data-copy={row.value}
+                      title="Скопировать значение"
+                    >
+                      Копировать
+                    </button>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <!-- Правая колонка: QR-код и Контакты лавки -->
+        <div class="side-column">
+          <div class="card qr-card">
+            <h3 class="card__title">Пожертвование по QR-коду (СБП)</h3>
+            <p class="qr-card__hint">
+              Откройте приложение вашего банка и отсканируйте код для быстрого перевода без ввода реквизитов:
+            </p>
+
+            <div class="qr-box">
+              {hasQrImage ? (
+                <img
+                  src={qrPublicPath}
+                  alt="QR-код СБП для пожертвования храму"
+                  width="220"
+                  height="220"
+                  loading="lazy"
+                />
+              ) : (
+                <div class="qr-placeholder">
+                  <span>QR-код СБП</span>
+                  <small>Скоро здесь появится код для быстрой оплаты по СБП</small>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div class="card contacts-card">
+            <h3 class="card__title">Свечная лавка и контакты</h3>
+            <ul role="list" class="help-ways">
+              <li>
+                <span class="help-ways__label">Адрес:</span>
+                <span>г. Ростов-на-Дону, ул. Мечникова, 43А</span>
+              </li>
+              <li>
+                <span class="help-ways__label">Режим работы:</span>
+                <span>ежедневно с 08:00 до 18:00</span>
+              </li>
+              <li>
+                <span class="help-ways__label">Телефон:</span>
+                <a href="tel:+79034010312">+7 (903) 401-03-12</a>
+              </li>
+              <li>
+                <span class="help-ways__label">Email:</span>
+                <a href="mailto:izbavitelnica@bk.ru">izbavitelnica@bk.ru</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .help-page {
+    padding-block: fluid(24, 40) fluid(48, 80);
+  }
+
+  /* =========================================================
+     Карточка обращения
+     ========================================================= */
+  .appeal-card {
+    margin-bottom: fluid(28, 44);
+    padding: fluid(20, 36);
+    background: linear-gradient(180deg, #fffdf7 0%, #faf6ea 100%);
+    border: 1px solid rgba(189, 162, 93, 0.55);
+    border-radius: rem(20);
+    box-shadow: 0 6px 24px rgba(189, 162, 93, 0.12);
+
+    &__head {
+      margin-bottom: rem(16);
+      padding-bottom: rem(14);
+      border-bottom: 1px solid rgba(189, 162, 93, 0.35);
+    }
+
+    &__title {
+      margin: 0 0 rem(6);
+      font-family: var(--font-heading);
+      font-size: fluid(22, 28);
+      font-weight: 600;
+      color: #1c2b3a;
+    }
+
+    &__lead {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: fluid(16, 19);
+      font-weight: 600;
+      line-height: 1.45;
+      color: #8b1e24;
+    }
+
+    &__body {
+      font-size: fluid(15, 16.5);
+      line-height: 1.7;
+      color: #374151;
+
+      p {
+        margin: 0 0 rem(12);
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    &__note {
+      display: flex;
+      align-items: flex-start;
+      gap: rem(12);
+      margin-top: rem(20);
+      padding: rem(14) rem(18);
+      background-color: #ffffff;
+      border-left: 3px solid #8b1e24;
+      border-radius: 0 rem(12) rem(12) 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+
+      p {
+        margin: 0;
+        font-size: fluid(14.5, 15.5);
+        line-height: 1.55;
+        color: #1c2b3a;
+      }
+    }
+
+    &__note-icon {
+      flex-shrink: 0;
+      font-size: rem(20);
+      line-height: 1.3;
+      color: #8b1e24;
+    }
+  }
+
+  /* =========================================================
+     Основная сетка (Реквизиты + Боковая колонка)
+     ========================================================= */
+  .help-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: fluid(20, 32);
+    align-items: start;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    padding: fluid(20, 30);
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    border-radius: rem(20);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+
+    &__header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: rem(12);
+      margin-bottom: rem(20);
+      padding-bottom: rem(14);
+      border-bottom: 1px solid rgba(28, 43, 58, 0.1);
+
+      .card__title {
+        margin-bottom: 0;
+      }
+    }
+
+    &__title {
+      margin: 0 0 rem(16);
+      font-family: var(--font-heading);
+      font-size: fluid(19, 23);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #1c2b3a;
+    }
+  }
+
+  /* =========================================================
+     Список реквизитов
+     ========================================================= */
+  .req-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: rem(14);
+  }
+
+  .req-row {
+    padding-bottom: rem(14);
+    border-bottom: 1px dashed rgba(28, 43, 58, 0.12);
+
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    &__label {
+      margin-bottom: rem(4);
+      font-size: rem(12);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #8b1e24;
+    }
+
+    &__content {
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: rem(12);
+
+      @include mobile-s {
+        flex-direction: column;
+        align-items: stretch;
+        gap: rem(8);
+      }
+    }
+
+    &__val {
+      font-size: fluid(15, 16);
+      font-weight: 500;
+      line-height: 1.45;
+      color: #1c2b3a;
+      word-break: break-word;
+    }
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: rem(34);
+    padding: rem(6) rem(14);
+    font-size: rem(13);
+    font-weight: 600;
+    color: #1c2b3a;
+    background-color: rgba(189, 162, 93, 0.12);
+    border: 1px solid rgba(189, 162, 93, 0.65);
+    border-radius: rem(999);
+    cursor: pointer;
+    transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast;
+
+    @include hover {
+      background-color: #8b1e24;
+      color: #ffffff;
+      border-color: #8b1e24;
+    }
+
+    &--all {
+      background-color: #8b1e24;
+      color: #ffffff;
+      border-color: #bda25d;
+
+      @include hover {
+        background-color: #6d151a;
+      }
+    }
+
+    &.copied {
+      background-color: #166534;
+      color: #ffffff;
+      border-color: #166534;
+    }
+  }
+
+  /* =========================================================
+     Правая колонка: QR-код и Свечная лавка
+     ========================================================= */
+  .side-column {
+    display: flex;
+    flex-direction: column;
+    gap: fluid(20, 24);
+  }
+
+  .qr-card__hint {
+    margin: 0 0 rem(16);
+    font-size: rem(14.5);
+    line-height: 1.5;
+    color: #4b5563;
+  }
+
+  .qr-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: rem(20);
+    background-color: #f9fafb;
+    border: 1px solid rgba(28, 43, 58, 0.08);
+    border-radius: rem(16);
+
+    img {
+      display: block;
+      width: rem(220);
+      height: rem(220);
+      object-fit: contain;
+    }
+  }
+
+  .qr-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: rem(8);
+    width: rem(220);
+    height: rem(220);
+    padding: rem(16);
+    text-align: center;
+    color: #6b7280;
+    background-color: #ffffff;
+    border: 1.5px dashed rgba(189, 162, 93, 0.7);
+    border-radius: rem(12);
+
+    span {
+      font-family: var(--font-heading);
+      font-size: rem(18);
+      font-weight: 600;
+      color: #1c2b3a;
+    }
+
+    small {
+      font-size: rem(13);
+      line-height: 1.4;
+    }
+  }
+
+  .help-ways {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: rem(12);
+    font-size: rem(15);
+    line-height: 1.5;
+    color: #1c2b3a;
+
+    li {
+      display: flex;
+      flex-direction: column;
+      gap: rem(2);
+      padding-bottom: rem(10);
+      border-bottom: 1px dashed rgba(28, 43, 58, 0.1);
+
+      &:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+    }
+
+    &__label {
+      font-size: rem(12);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #8b1e24;
+    }
+
+    a {
+      font-weight: 600;
+      color: #1c2b3a;
+      overflow-wrap: anywhere;
+      transition: color $transition-fast;
+
+      @include hover {
+        color: #8b1e24;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+</style>
+
+<script>
+  const setupCopyButtons = () => {
+    document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        if (!text) return;
+
+        try {
+          await navigator.clipboard.writeText(text);
+          const originalText = btn.textContent;
+          btn.textContent = 'Скопировано ✓';
+          btn.classList.add('copied');
+
+          setTimeout(() => {
+            btn.textContent = originalText;
+            btn.classList.remove('copied');
+          }, 2000);
+        } catch {
+          alert('Не удалось скопировать. Выделите текст вручную.');
+        }
+      });
+    });
+  };
+
+  setupCopyButtons();
+  document.addEventListener('astro:after-swap', setupCopyButtons);
+</script>
+

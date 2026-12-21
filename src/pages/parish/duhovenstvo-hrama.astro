@@ -1,0 +1,351 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Heading from '@/components/Heading.astro';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import matter from 'gray-matter';
+
+export const prerender = false;
+
+const mdPath = path.join(process.cwd(), 'src', 'content', 'parish', 'clergy.md');
+
+interface ClergyMember {
+  role: string;
+  fullName: string;
+  birthDate: string;
+  deaconOrdination: string;
+  deaconBishop: string;
+  priestOrdination: string;
+  priestBishop: string;
+  awards: string;
+  spiritualEdu: string;
+  secularEdu: string;
+  photo: string;
+}
+
+let members: ClergyMember[] = [
+  {
+    role: 'Настоятель храма',
+    fullName: 'Протоиерей Андрей Николаевич Кузнецов',
+    birthDate: '18.11.1978',
+    deaconOrdination: '17.09.2006',
+    deaconBishop: 'архиепископом Ростовским и Новочеркасским Пантелеимоном',
+    priestOrdination: '26.11.2006',
+    priestBishop: 'архиепископом Ростовским и Новочеркасским Пантелеимоном',
+    awards: 'Палица 2021 г.',
+    spiritualEdu: 'Ставропольская духовная семинария 2000 г.,\nСанкт-Петербургская духовная академия 2004 г.',
+    secularEdu: 'ЮРГИ (Южно-Российский Гуманитарный Университет) 2017 г.',
+    photo: '/images/parish/rector.jpg',
+  },
+];
+
+try {
+  const raw = await fs.readFile(mdPath, 'utf-8');
+  const parsed = matter(raw);
+  if (Array.isArray(parsed.data.members) && parsed.data.members.length > 0) {
+    members = parsed.data.members;
+  }
+} catch {}
+---
+
+<Layout title="Духовенство храма — Наш Приход" description="Сведения о настоятеле и штатных клириках нашего храма">
+  <section class="clergy-page">
+    <div class="container">
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <ol role="list" class="breadcrumbs__list">
+          <li><a href="/">Главная</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/parish">Наш Приход</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">Духовенство храма</li>
+        </ol>
+      </nav>
+
+      <!-- Фирменная плашка заголовка -->
+      <Heading tagName="h1" tagSize="h2" isPageHeader>
+        Духовенство <span>храма</span>
+      </Heading>
+
+      <div class="clergy-body">
+        <div class="clergy-list">
+          {members.map((person) => (
+            <article class="clergy-card">
+              <div class="clergy-card__photo">
+                {person.photo ? (
+                  <img src={person.photo} alt={person.fullName} loading="lazy" decoding="async" />
+                ) : (
+                  <div class="clergy-card__placeholder">Нет фото</div>
+                )}
+              </div>
+
+              <div class="clergy-card__details">
+                {person.role && <span class="clergy-card__role">{person.role}</span>}
+                <h2 class="clergy-card__name">{person.fullName}</h2>
+
+                <dl class="bio-list">
+                  {person.birthDate && (
+                    <div class="bio-row">
+                      <dt>Дата рождения:</dt>
+                      <dd>{person.birthDate}</dd>
+                    </div>
+                  )}
+                  {person.deaconOrdination && (
+                    <div class="bio-row">
+                      <dt>Диаконская хиротония:</dt>
+                      <dd>{person.deaconOrdination}</dd>
+                    </div>
+                  )}
+                  {person.deaconBishop && (
+                    <div class="bio-row">
+                      <dt>Кем совершена диаконская хиротония:</dt>
+                      <dd>{person.deaconBishop}</dd>
+                    </div>
+                  )}
+                  {person.priestOrdination && (
+                    <div class="bio-row">
+                      <dt>Иерейская хиротония:</dt>
+                      <dd>{person.priestOrdination}</dd>
+                    </div>
+                  )}
+                  {person.priestBishop && (
+                    <div class="bio-row">
+                      <dt>Кем совершена иерейская хиротония:</dt>
+                      <dd>{person.priestBishop}</dd>
+                    </div>
+                  )}
+                  {person.awards && (
+                    <div class="bio-row">
+                      <dt>Церковные награды и отличия:</dt>
+                      <dd>{person.awards}</dd>
+                    </div>
+                  )}
+                  {person.spiritualEdu && (
+                    <div class="bio-row bio-row--multiline">
+                      <dt>Духовное образование:</dt>
+                      <dd>{person.spiritualEdu}</dd>
+                    </div>
+                  )}
+                  {person.secularEdu && (
+                    <div class="bio-row bio-row--multiline">
+                      <dt>Светское образование:</dt>
+                      <dd>{person.secularEdu}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="back-block">
+          <a href="/parish" class="back-btn">
+            <span aria-hidden="true">←</span> Вернуться в раздел «Наш Приход»
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .clergy-page {
+    padding-block: fluid(24, 40) fluid(48, 80);
+  }
+
+  /* Хлебные крошки */
+  .breadcrumbs {
+    margin-bottom: rem(16);
+    font-size: rem(14);
+    color: #6b7280;
+
+    &__list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: rem(8);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      color: #374151;
+      transition: color $transition-fast;
+
+      @include hover {
+        color: #8b1e24;
+      }
+    }
+
+    [aria-current='page'] {
+      color: #8b1e24;
+      font-weight: 500;
+    }
+  }
+
+  .clergy-body {
+    max-width: rem(1000);
+    margin-inline: auto;
+  }
+
+  .clergy-list {
+    display: flex;
+    flex-direction: column;
+    gap: fluid(24, 36);
+  }
+
+  .clergy-card {
+    display: grid;
+    grid-template-columns: rem(280) minmax(0, 1fr);
+    gap: fluid(20, 32);
+    padding: fluid(20, 28);
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 43, 58, 0.1);
+    border-radius: rem(20);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    transition: box-shadow $transition-fast, border-color $transition-fast;
+
+    @include hover {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
+      border-color: rgba(189, 162, 93, 0.5);
+    }
+
+    @include mobile {
+      grid-template-columns: 1fr;
+      gap: rem(20);
+    }
+
+    &__photo {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: rem(14);
+      background-color: #f6f6f6;
+      border: 1px solid rgba(28, 43, 58, 0.08);
+      overflow: hidden;
+
+      @include mobile {
+        max-width: rem(260);
+        margin-inline: auto;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+      }
+    }
+
+    &__placeholder {
+      @include flex-center;
+      width: 100%;
+      height: 100%;
+      font-size: rem(14);
+      color: #9ca3af;
+    }
+
+    &__details {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__role {
+      display: inline-block;
+      margin-bottom: rem(8);
+      padding: rem(4) rem(12);
+      font-size: rem(12.5);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #8b1e24;
+      background-color: rgba(139, 30, 36, 0.08);
+      border-radius: rem(999);
+    }
+
+    &__name {
+      margin: 0 0 rem(18);
+      font-family: var(--font-heading);
+      font-size: fluid(22, 28);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #1c2b3a;
+    }
+  }
+
+  .bio-list {
+    margin: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: rem(10);
+  }
+
+  .bio-row {
+    font-size: fluid(14.5, 15.5);
+    line-height: 1.55;
+    padding-bottom: rem(8);
+    border-bottom: 1px dashed rgba(28, 43, 58, 0.08);
+
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    dt {
+      display: inline;
+      font-weight: 600;
+      color: #1c2b3a;
+      margin-right: rem(6);
+    }
+
+    dd {
+      display: inline;
+      margin: 0;
+      color: #374151;
+      white-space: pre-line;
+    }
+
+    &--multiline {
+      dt,
+      dd {
+        display: block;
+      }
+
+      dd {
+        margin-top: rem(4);
+      }
+    }
+  }
+
+  .back-block {
+    margin-top: fluid(36, 48);
+    padding-top: rem(24);
+    border-top: 1px solid rgba(28, 43, 58, 0.12);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(8);
+    font-size: rem(15);
+    font-weight: 600;
+    color: #1c2b3a;
+    transition: color $transition-fast;
+
+    span {
+      display: inline-block;
+      transition: transform $transition-fast;
+    }
+
+    @include hover {
+      color: #8b1e24;
+
+      span {
+        transform: translateX(-4px);
+      }
+    }
+  }
+</style>

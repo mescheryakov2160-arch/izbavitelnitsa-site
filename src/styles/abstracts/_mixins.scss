@@ -1,0 +1,64 @@
+@use 'functions' as *;
+
+// Центрирование через Flexbox
+@mixin flex-center($isInline: false) {
+  @if $isInline {
+    display: inline-flex;
+  } @else {
+    display: flex;
+  }
+  justify-content: center;
+  align-items: center;
+}
+
+// Абсолютное центрирование элемента
+@mixin abs-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+// Быстрый размер квадрата или круга
+// Использование: @include square(40); или @include square(40, true);
+@mixin square($size, $isCircle: false) {
+  width: rem($size);
+  height: rem($size);
+
+  @if $isCircle {
+    border-radius: 50%;
+  }
+}
+
+// Обрезка текста с троеточием по количеству строк
+// Использование: @include line-clamp(3);
+@mixin line-clamp($lines: 2) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+  overflow: hidden;
+}
+
+// Скрытие элемента (доступно для скринридеров)
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  border: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+  clip-path: inset(100%) !important;
+  clip: rect(0 0 0 0) !important;
+  overflow: hidden !important;
+}
+
+// Сброс стандартных стилей кнопки
+@mixin reset-button {
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}

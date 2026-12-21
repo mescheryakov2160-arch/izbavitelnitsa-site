@@ -1,0 +1,223 @@
+---
+import { getAllSchedules } from '@/lib/schedules';
+import { actions } from 'astro:actions';
+
+export const prerender = false;
+
+const toggleResult = Astro.getActionResult(actions.toggleSchedule);
+const deleteResult = Astro.getActionResult(actions.deleteSchedule);
+const items = await getAllSchedules();
+---
+
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Расписание богослужений — Админка</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #1a1a1a;
+      }
+      .top-bar {
+        margin-bottom: 1.5rem;
+      }
+      .top-bar a {
+        color: #374151;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .top-bar a:hover {
+        text-decoration: underline;
+      }
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 1.75rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.55rem 1.1rem;
+        background: #111;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        opacity: 0.9;
+      }
+      .btn-edit {
+        background: #2563eb;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.85rem;
+        margin-right: 0.4rem;
+      }
+      .btn-del {
+        background: #dc2626;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.85rem;
+      }
+      .status-btn {
+        padding: 0.35rem 0.75rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+      .status-btn.is-on {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #86efac;
+      }
+      .status-btn.is-off {
+        background: #f3f4f6;
+        color: #4b5563;
+        border-color: #d1d5db;
+      }
+      .alert {
+        padding: 1rem;
+        background: #e8f5e9;
+        color: #1b5e20;
+        border-radius: 6px;
+        margin-bottom: 1.25rem;
+      }
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      th {
+        background: #f9fafb;
+        font-size: 0.88rem;
+        color: #4b5563;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        font-size: 0.8rem;
+        background: #f3f4f6;
+        border-radius: 4px;
+        color: #374151;
+      }
+      .actions-cell {
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-bar">
+      <a href="/admin">← Назад в админку</a>
+    </div>
+
+    <div class="header">
+      <h1>Расписание богослужений ({items.length})</h1>
+      <a href="/admin/schedule/edit" class="btn">+ Добавить расписание на месяц</a>
+    </div>
+
+    {toggleResult?.data?.success && (
+      <div class="alert">Статус отображения расписания на сайте обновлён.</div>
+    )}
+
+    {deleteResult?.data?.deleted && (
+      <div class="alert">Расписание удалено.</div>
+    )}
+
+    {items.length === 0 ? (
+      <p>Расписаний пока нет. Нажмите «+ Добавить расписание на месяц», чтобы загрузить листы.</p>
+    ) : (
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Порядок</th>
+              <th>Месяц и год</th>
+              <th>Листы и PDF</th>
+              <th>Статус на сайте</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => {
+              const sheetsCount = [item.sheet1Url, item.sheet2Url].filter(Boolean).length;
+              return (
+                <tr>
+                  <td>{item.order}</td>
+                  <td><strong>{item.monthTitle}</strong></td>
+                  <td>
+                    <span class="badge">{sheetsCount} {sheetsCount === 1 ? 'лист' : 'листа'}</span>
+                    {item.pdfUrl && (
+                      <a href={item.pdfUrl} target="_blank" style="margin-left:0.5rem; font-size:0.85rem;">
+                        PDF ↗
+                      </a>
+                    )}
+                  </td>
+                  <td>
+                    <form method="POST" action={actions.toggleSchedule} style="display:inline;">
+                      <input type="hidden" name="id" value={item.id} />
+                      <button
+                        type="submit"
+                        class:list={['status-btn', item.isActive ? 'is-on' : 'is-off']}
+                        title="Нажмите, чтобы показать или скрыть этот месяц на сайте"
+                      >
+                        {item.isActive ? '● Показано на сайте' : '○ Скрыто'}
+                      </button>
+                    </form>
+                  </td>
+                  <td class="actions-cell">
+                    <a href={`/admin/schedule/edit?id=${item.id}`} class="btn btn-edit">
+                      Изменить
+                    </a>
+                    <form
+                      method="POST"
+                      action={actions.deleteSchedule}
+                      style="display:inline;"
+                      onsubmit="return confirm('Удалить расписание за этот месяц вместе с файлами и PDF?');"
+                    >
+                      <input type="hidden" name="id" value={item.id} />
+                      <button type="submit" class="btn btn-del">Удалить</button>
+                    </form>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </body>
+</html>

@@ -1,0 +1,38 @@
+@use '../abstracts' as *;
+
+
+:root {
+  // Цвета
+  --color-light: #f2f6fa;
+  --color-dark: #1a1a1a;
+  --color-gray: #757575;
+  --color-text: #1E3A5F;
+  --color-accent: #671126;
+  --color-accent-hover: #8B0000;
+  --color-gold: #bda25d;
+  --color-gold-light: #f5eb6e;
+
+  // Шрифты
+  --font-base: 'Roboto Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Cormorant Infant Variable', Georgia, serif;
+  --font-classic: 'Old Standard TT', Georgia, serif;
+  --font-accent: 'Monomakh', serif;
+
+  // Контейнер (используется в _globals.scss)
+  --container-padding-x: #{rem($container-padding-x)};
+
+  @include mobile {
+    --container-padding-x: #{rem(12)};
+  }
+
+  --brand-width: #{rem(250)};
+
+  --box-shadow-4: -8px -8px 12px hsla(0, 0%, 100%, .8), 8px 8px 12px rgba(0, 0, 0, .05);
+  --box-shadow-4-transparent: -8px -8px 12px hsla(0, 0%, 100%, 0), 8px 8px 12px transparent;
+  --box-shadow-inset-2: inset -2px -2px 4px hsla(0, 0%, 100%, .1), inset 2px 2px 4px rgba(0, 0, 0, .5);
+  --box-shadow-inset-2-transparent: inset -2px -2px 4px hsla(0, 0%, 100%, 0), inset 2px 2px 4px transparent;
+  --box-shadow-6: -4px -4px 12px hsla(0, 0%, 100%, .05), 4px 4px 20px rgba(0, 0, 0, .25);
+  
+  --shadowBefore: var(--box-shadow-4), var(--box-shadow-inset-2-transparent);
+  --shadowAfter: var(--box-shadow-4-transparent), var(--box-shadow-inset-2);
+}

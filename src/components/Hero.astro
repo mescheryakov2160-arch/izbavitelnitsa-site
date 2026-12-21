@@ -1,0 +1,482 @@
+---
+import SmartImage from './SmartImage.astro';
+
+import layer from '@/assets/images/hero/layer-1.jpg';
+import obraz from '@/assets/images/hero/hero-obraz.png';
+import temple from '@/assets/images/hero/hero-temple.png';
+---
+
+<section aria-label="Главный экран" class="hero">
+  <!-- Фоновое изображение -->
+  <SmartImage
+    src={layer}
+    alt="Небо и облака"
+    width={1600}
+    loading="eager"
+    fetchpriority="high"
+    class="hero-bg"
+  />
+
+  <!-- 1. Верхний ярус: Юрисдикция слева — Икона — Епархия справа -->
+  <div class="hero-top">
+    <a
+      href="http://www.patriarchia.ru"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hero-jurisdiction left"
+    >
+      Русская Православная Церковь<br />
+      <span>Московский Патриархат</span>
+    </a>
+
+    <div class="hero-icon-wrap">
+      <SmartImage
+        src={obraz}
+        alt="Икона Божией Матери «Избавительница»"
+        width={300}
+        loading="eager"
+        fetchpriority="high"
+        class="hero-icon-img"
+      />
+    </div>
+
+    <a
+      href="https://rostoveparhia.ru"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hero-jurisdiction right"
+    >
+      Ростовская-на-Дону епархия<br />
+      <span>Донская митрополия</span>
+    </a>
+  </div>
+
+  <!-- 2. Заголовок храма -->
+  <h1 class="hero-title">
+    <span class="hero-subtitle">Храм иконы Божией Матери</span>
+    <span class="hero-main">«Избавительница»</span>
+    <span class="hero-info">г.&nbsp;Ростов-на-Дону</span>
+  </h1>
+
+  <!-- 3. Средний ярус: Режим работы — Контур храма — Контакты -->
+  <div class="hero-bottom">
+    <div class="hero-bottom-side left">
+      <div class="hero-btn btn-secondary">
+        Ежедневно<br />с 08:00 до 18:00
+      </div>
+    </div>
+
+    <div class="hero-temple-wrap">
+      <SmartImage
+        src={temple}
+        alt="Храм иконы Божией Матери «Избавительница»"
+        width={300}
+        loading="eager"
+        class="hero-icon-img"
+      />
+    </div>
+
+    <div class="hero-bottom-side right">
+      <div class="hero-btn btn-secondary hero-contacts-box">
+        <a href="tel:+79034010312">+7 (903) 401-03-12</a>
+        <a href="mailto:izbavitelnica@bk.ru">izbavitelnica@bk.ru</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Нижнее меню быстрых переходов (исправлены ссылки) -->
+  <div class="hero-bottom-menu">
+    <a href="/parish/raspisanie-bogosluzheniy" class="hero-btn btn-primary">
+      Расписание<br />богослужений
+    </a>
+    <a href="/calendar" class="hero-btn btn-primary">
+      Православный<br />календарь
+    </a>
+    <a href="/parish/istoriya-ikony" class="hero-btn btn-primary">
+      История<br />иконы / храма
+    </a>
+    <a href="/help" class="hero-btn btn-primary">
+      Помощь<br />храму
+    </a>
+  </div>
+</section>
+<style lang="scss">
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 90vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: rem(8);
+    text-align: center;
+    padding: rem(24) 0 rem(16);
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: rem(140);
+      background: linear-gradient(
+        to bottom,
+        rgba(249, 247, 242, 0) 0%,
+        rgba(249, 247, 242, 0.75) 65%,
+        var(--color-light) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    &-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+
+    &-top,
+    &-bottom {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      width: 100%;
+      max-width: $container-width;
+      margin: 0 auto;
+      padding: 0 rem(24);
+      gap: rem(24);
+      align-items: start;
+    }
+
+    &-jurisdiction {
+      font-family: var(--font-heading);
+      font-size: fluid(14, 18);
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: em(0.5);
+      color: var(--color-text);
+      white-space: nowrap;
+      transition: color $transition-fast, text-shadow $transition-fast;
+
+      @include hover {
+        color: var(--color-accent);
+        text-shadow:
+          0 1px 4px rgba(255, 255, 255, 0.9),
+          0 0 10px rgba(255, 255, 255, 0.6);
+      }
+
+      &.left {
+        text-align: right;
+      }
+
+      &.right {
+        text-align: left;
+      }
+    }
+
+    &-icon-wrap,
+    &-temple-wrap {
+      @include flex-center();
+    }
+
+    &-icon-img {
+      display: block;
+      width: auto;
+      height: clamp(170px, 24vh, 280px);
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    &-title {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      padding: 0 rem(16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: rem(6);
+      font-family: var(--font-accent);
+      max-width: 100%;
+
+      .hero-subtitle,
+      .hero-info {
+        font-size: fluid(14, 22);
+        letter-spacing: em(2);
+        text-transform: uppercase;
+        font-weight: 300;
+        color: #3a5a8c;
+      }
+
+      .hero-main {
+        font-size: fluid(24, 62);
+        line-height: 1.15;
+        font-weight: 300;
+        letter-spacing: em(2);
+        text-transform: uppercase;
+        color: var(--color-text);
+        text-shadow: 0 rem(1) rem(4) rgba(255, 255, 255, 0.6);
+      }
+    }
+
+    &-bottom-side.left {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    &-bottom-side.right {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    &-contacts-box {
+      flex-direction: column;
+      gap: rem(2);
+
+      a {
+        color: inherit;
+        transition: color $transition-fast;
+
+        @include hover {
+          color: var(--color-accent);
+        }
+      }
+    }
+
+    &-btn {
+      @include flex-center(true);
+      position: relative;
+      padding: rem(12) rem(18);
+      min-width: rem(168);
+      font-family: var(--font-accent);
+      font-size: fluid(13, 16);
+      letter-spacing: em(1);
+      line-height: 1.35;
+      text-align: center;
+      border: rem(1.5) solid var(--color-gold);
+      border-radius: rem(10);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: rem(3.5);
+        border: rem(1) solid var(--color-gold);
+        border-radius: rem(7);
+        pointer-events: none;
+        transition: border-color 0.25s ease;
+      }
+
+      @include hover {
+        transform: translateY(rem(-2));
+      }
+    }
+
+    &-bottom-menu {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      justify-content: center;
+      width: 100%;
+      max-width: rem(980);
+      padding-inline: rem(24);
+      gap: fluid(16, 48);
+    }
+  }
+
+  .btn-primary {
+    background: radial-gradient(circle at 50% 50%, #8b0000 0%, #671126 100%);
+    color: #fffdf7;
+    box-shadow: 0 rem(4) rem(14) rgba(92, 12, 16, 0.28);
+
+    @include hover {
+      box-shadow:
+        0 rem(6) rem(20) rgba(92, 12, 16, 0.4),
+        0 0 rem(10) rgba(201, 162, 82, 0.35);
+
+      &::before {
+        border-color: #f3dba4;
+      }
+    }
+  }
+
+  .btn-secondary {
+    background-color: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(6px);
+    font-family: var(--font-heading);
+    font-size: fluid(13, 16);
+    font-weight: 700;
+    letter-spacing: em(0.5);
+    line-height: 1.35;
+    color: var(--color-text);
+
+    &::before {
+      display: none; // Убираем внутреннюю золотую рамку у информационных плашек
+    }
+  }
+
+   @include tablet {
+    .hero-top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: rem(32);
+      row-gap: rem(8);
+    }
+
+    .hero-jurisdiction.left {
+      order: 1;
+      text-align: right;
+    }
+
+    .hero-jurisdiction.right {
+      order: 2;
+      text-align: left;
+    }
+
+    .hero-icon-wrap {
+      order: 3;
+      grid-column: 1 / -1;
+    }
+
+    // .hero-bottom НЕ перестраиваем — оставляем 3 колонки (плашка — купол — плашка)
+    .hero-bottom-menu {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: rem(540);
+      gap: rem(16);
+    }
+  }
+
+  @include mobile {
+    .hero-top {
+      padding-inline: rem(12);
+      gap: rem(12);
+    }
+
+    .hero-jurisdiction {
+      white-space: normal;
+      font-size: rem(13);
+      line-height: 1.3;
+    }
+
+    .hero-jurisdiction span {
+      display: none;
+    }
+
+    // Компактные отступы для 3 колонок нижнего яруса на смартфонах
+    .hero-bottom {
+      padding-inline: rem(8);
+      gap: rem(6);
+      padding-top: rem(8);
+    }
+
+    .hero-temple-wrap .hero-icon-img {
+      height: clamp(145px, 21vh, 190px);
+    }
+
+    .hero-bottom .btn-secondary {
+      min-width: 0;
+      width: 100%;
+      max-width: rem(155);
+      padding: rem(8) rem(6);
+      font-size: rem(11.5);
+      line-height: 1.25;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-bottom-menu {
+      padding-inline: rem(12);
+      gap: rem(12);
+    }
+
+    .hero-bottom-menu .hero-btn {
+      min-width: 0;
+      width: 100%;
+      padding: rem(10) rem(12);
+    }
+  }
+
+  @include mobile-s {
+    .hero-top {
+      grid-template-columns: 1fr;
+      gap: rem(4);
+    }
+
+    .hero-jurisdiction.left,
+    .hero-jurisdiction.right {
+      text-align: center;
+    }
+
+    // На 320px (iPhone SE) делаем центральный храм и боковые плашки максимально аккуратными
+    .hero-bottom {
+      padding-inline: rem(6);
+      gap: rem(4);
+    }
+
+    .hero-temple-wrap .hero-icon-img {
+      height: rem(135);
+    }
+
+    .hero-bottom .btn-secondary {
+      padding: rem(6) rem(4);
+      font-size: rem(10.5);
+      line-height: 1.2;
+      border-radius: rem(8);
+    }
+  }
+
+   /* Точечная подстройка для сверхузких экранов (< 360px, например iPhone SE 320px) */
+  @media (max-width: 359.98px) {
+    // Пропорционально уменьшаем икону в верхнем ярусе
+    .hero-icon-wrap .hero-icon-img {
+      height: rem(140);
+      width: auto;
+    }
+
+    // Пропорционально уменьшаем силуэт храма, освобождая место по бокам для плашек
+    .hero-temple-wrap .hero-icon-img {
+      height: rem(112);
+      width: auto;
+    }
+
+    // Убираем разрыв слова, чтобы email поместился в одну строку целиком
+    .hero-bottom .btn-secondary {
+      overflow-wrap: normal;
+      white-space: nowrap;
+      font-size: rem(10);
+      padding: rem(6) rem(4);
+    }
+  }
+
+
+  /* Компактный режим по высоте для ноутбуков (1366x768, 1280x800) */
+  @media (min-width: 1024px) and (max-height: 850px) {
+    .hero {
+      min-height: calc(100vh - rem(60));
+      padding-top: rem(12);
+      gap: rem(4);
+    }
+
+    .hero-icon-img {
+      height: clamp(150px, 21vh, 215px);
+    }
+
+    .hero-title .hero-main {
+      font-size: clamp(2.1rem, 3.6vw, 2.9rem);
+      line-height: 1.1;
+    }
+
+    .hero-btn {
+      padding: rem(9) rem(14);
+      font-size: rem(14);
+    }
+  }
+</style>

@@ -1,0 +1,12 @@
+// Ширина контейнера и отступы
+$container-width: 1280;
+$container-padding-x: 16;
+
+// Слои (z-index)
+$z-header: 100;
+$z-modal: 200;
+$z-tooltip: 300;
+
+// Анимации
+$transition-fast: 0.15s ease;
+$transition-base: 0.3s ease;

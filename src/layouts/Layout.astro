@@ -1,0 +1,36 @@
+---
+// Вариативные шрифты (включают все начертания от 300 до 700 / 100 до 900)
+import '@fontsource-variable/cormorant-infant';
+import '@fontsource-variable/roboto';
+
+// Статические шрифты
+import '@fontsource/monomakh';
+import '@fontsource/old-standard-tt/400.css';
+import '@fontsource/old-standard-tt/700.css';
+
+
+import '@/styles/main.scss';
+import Navigation from './Navigation.astro';
+import Footer from './Footer.astro';
+---
+
+
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Избавительница</title>
+	</head>
+	<body>
+		<Navigation />
+		<main>
+			<slot />
+		</main>
+		<Footer />		
+	</body>
+</html>
+
