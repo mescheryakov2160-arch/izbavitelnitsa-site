@@ -1,0 +1,19 @@
+meta:
+  environment: nodejs
+  toolchain:
+    name: npm
+    version: "22"
+build:
+  skip: false
+  additionalCommands: npm run build
+  artifacts:
+    "*": /
+run:
+  persistenceMount: /data
+  scriptName: dist/server/entry.mjs
+  scriptArguments: null
+  nodeArguments: null
+  command: npm run start
+  containerPort: 4321
+  singleton: true
+  zeroDowntime: false
