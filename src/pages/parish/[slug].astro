@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import SmartImage from '@/components/SmartImage.astro';
 import Heading from '@/components/Heading.astro';
 import { parishCards, formatHeadingParts } from '@/data/parishData';
+import devImage from '@/assets/images/in-development.png'
 
 export const prerender = false;
 
@@ -32,13 +33,13 @@ const heading = formatHeadingParts(currentItem.title);
 
       <!-- Фирменная плашка заголовка страницы -->
       <Heading tagName="h1" tagSize="h2" isPageHeader>
-        {heading.first} {heading.accent && <span>{heading.accent}</span>}
+        {heading.first} {heading.accent && <span> {heading.accent}</span>}
       </Heading>
 
       <!-- Узкая колонка (860px) для комфортного чтения статьи -->
       <div class="detail-body">
         <div class="detail-cover">
-          <SmartImage src={currentItem.image} alt={currentItem.title} width={960} />
+          <SmartImage src={devImage} alt={currentItem.title} width={960} />
         </div>
 
         {currentItem.content && (
