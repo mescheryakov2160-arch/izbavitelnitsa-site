@@ -211,6 +211,16 @@ const formData = {
         background: #fff;
         line-height: 1.6;
       }
+      .markdown-preview :global(div[style*="text-align"] ul),
+      .markdown-preview :global(div[style*="text-align"] ol) {
+        display: inline-block;
+        max-width: 100%;
+        text-align: left;
+        padding-left: 1.4rem;
+        list-style-position: outside;
+      }
+
+
     </style>
   </head>
   <body>
@@ -335,7 +345,7 @@ const formData = {
           <button type="button" data-prefix="- " title="Пункт списка">• Список</button>
           <span class="toolbar-sep"></span>
 
-          <button type="button" data-wrap="**" title="Жирный"><b>Ж</b></button>
+          <button type="button" data-html="strong" title="Жирный"><b>Ж</b></button>
           <button type="button" data-wrap="*" title="Курсив"><i>К</i></button>
           <button type="button" data-html="u" title="Подчёркнутый"><u>Ч</u></button>
           <span class="toolbar-sep"></span>
@@ -371,7 +381,7 @@ const formData = {
           <button type="button" id="apply-color-btn">Применить</button>
         </div>
 
-        <textarea id="body" name="body" rows="10"></textarea>
+        <textarea id="body" name="body" rows="10" set:text={formData.rawBody} />
         <div id="markdown-preview" class="markdown-preview" style="display:none;"></div>
       </div>
 
@@ -428,27 +438,41 @@ const formData = {
 
       // Вставка префиксов строк (заголовки, списки)
       document.querySelectorAll<HTMLButtonElement>('[data-prefix]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const prefix = btn.dataset.prefix!;
-    const pos = bodyTextarea.selectionStart;
-    const lineStart = bodyTextarea.value.lastIndexOf('\n', pos - 1) + 1;
+        btn.addEventListener('click', () => {
+          const prefix = btn.dataset.prefix!;
+          const posStart = bodyTextarea.selectionStart;
+          const posEnd = bodyTextarea.selectionEnd;
 
-    // Если в начале строки уже есть ### или - , заменяем их на новый префикс
-    const restOfLine = bodyTextarea.value.slice(lineStart);
-    const existingPrefixMatch = restOfLine.match(/^(#{1,6}\s+|-\s+)/);
-    const oldPrefixLen = existingPrefixMatch ? existingPrefixMatch[0].length : 0;
+          // Находим границы всех затронутых выделением строк
+          const blockStart = bodyTextarea.value.lastIndexOf('\n', posStart - 1) + 1;
+          let blockEnd = bodyTextarea.value.indexOf('\n', posEnd);
+          if (blockEnd === -1) blockEnd = bodyTextarea.value.length;
 
-    bodyTextarea.value =
-      bodyTextarea.value.slice(0, lineStart) +
-      prefix +
-      bodyTextarea.value.slice(lineStart + oldPrefixLen);
+          const selectedBlock = bodyTextarea.value.slice(blockStart, blockEnd);
+          const lines = selectedBlock.split('\n');
 
-    const newPos = lineStart + prefix.length;
-    bodyTextarea.focus();
-    bodyTextarea.setSelectionRange(newPos, newPos);
-    saveSelection();
-  });
-});
+          // Для списка (- ) обрабатываем каждую непустую строку в выделении,
+          // а для заголовков (##, ####) — первую строку
+          const updatedLines = lines.map((line, index) => {
+            if (prefix !== '- ' && index > 0) return line;
+            if (!line.trim()) return line;
+
+            const cleanedLine = line.replace(/^(#{1,6}\s+|-\s+)/, '');
+            return `${prefix}${cleanedLine}`;
+          });
+
+          const replacement = updatedLines.join('\n');
+          bodyTextarea.value =
+            bodyTextarea.value.slice(0, blockStart) +
+            replacement +
+          bodyTextarea.value.slice(blockEnd);
+
+          bodyTextarea.focus();
+          bodyTextarea.setSelectionRange(blockStart, blockStart + replacement.length);
+          saveSelection();
+        });
+      });
+
 
 
       document.querySelectorAll<HTMLButtonElement>('[data-wrap]').forEach((btn) => {

@@ -158,6 +158,17 @@ const announcements = await getActiveAnnouncements();
         }
       }
 
+      // Сам блок списка сохраняет ровную левую границу по маркерам,
+      // но целиком позиционируется слева, по центру или справа родительского блока
+      :global(div[style*="text-align"] ul),
+      :global(div[style*="text-align"] ol) {
+        display: inline-block;
+        max-width: 100%;
+        text-align: left;
+        padding-left: rem(22);
+        list-style-position: outside;
+      }
+
       :global(li) {
         margin-bottom: rem(6);
       }
