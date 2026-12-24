@@ -3,16 +3,16 @@ const currentYear = new Date().getFullYear();
 
 const siteNav = [
   { title: 'Приход Храма', href: '/parish' },
-  { title: 'Духовенство храма', href: '/parish/duhovenstvo-hrama' },
-  { title: 'Расписание богослужений', href: '/parish/raspisanie-bogosluzheniy' },
+  { title: 'Новости Храма', href: '/news' },
   { title: 'Помощь Храму', href: '/help' },
 ];
 
 const churchResources = [
-  { title: 'Русская Православная Церковь', href: 'https://patriarchia.ru', external: true },
-  { title: 'Ростовская-на-Дону епархия', href: 'https://rostoveparhia.ru', external: true },
-  { title: 'Северо-Западное благочиние', href: 'https://szb-rostov.ru', external: true },
+  // { title: 'Русская Православная Церковь', href: 'https://patriarchia.ru', external: true },
+  // { title: 'Ростовская-на-Дону епархия', href: 'https://rostoveparhia.ru', external: true },
+  { title: 'Православные ресурсы', href: '/resources', external: false },
   { title: 'Православный календарь', href: '/calendar', external: false },
+  { title: 'Расписание богослужений', href: '/parish/raspisanie-bogosluzheniy' },
 ];
 ---
 
@@ -37,37 +37,37 @@ const churchResources = [
           <span>г.&nbsp;Ростова-на-Дону</span>
         </p>
       </div>
+      <div class="footer__nav-wrap">
+        <!-- 2. Навигация (4 строки) -->
+        <nav class="footer__nav" aria-label="Навигация по сайту">
+          <!-- <h2 class="footer__title">Навигация</h2> -->
+          <ul class="footer__list">
+            {siteNav.map((link) => (
+              <li><a href={link.href}>{link.title}</a></li>
+            ))}
+          </ul>
+        </nav>
 
-      <!-- 2. Навигация (4 строки) -->
-      <nav class="footer__nav" aria-label="Навигация по сайту">
-        <h2 class="footer__title">Навигация</h2>
-        <ul class="footer__list">
-          {siteNav.map((link) => (
-            <li><a href={link.href}>{link.title}</a></li>
-          ))}
-        </ul>
-      </nav>
-
-      <!-- 3. Официальные церковные ресурсы (4 строки) -->
-      <div class="footer__resources">
-        <h2 class="footer__title">Церковные ресурсы</h2>
-        <ul class="footer__list">
-          {churchResources.map((link) => (
-            <li>
-              <a
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-              >
-                {link.title}
-                {link.external && <span class="footer__ext" aria-hidden="true">↗</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <!-- 3. Официальные церковные ресурсы (4 строки) -->
+        <div class="footer__resources">
+          <!-- <h2 class="footer__title">Церковные ресурсы</h2> -->
+          <ul class="footer__list">
+            {churchResources.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                >
+                  {link.title}
+                  {link.external && <span class="footer__ext" aria-hidden="true">↗</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
-
     <div class="footer__bottom">
       <p>© {currentYear} Храм иконы Божией Матери «Избавительница». Все права защищены.</p>
     </div>
@@ -78,47 +78,40 @@ const churchResources = [
   .footer {
     background-color: #5c1623;
     color: rgba(255, 255, 255, 0.9);
-    padding-block: fluid(40, 64) rem(24);
-    font-family: var(--font-base);
+    padding-block: fluid(16, 24) fluid(16, 24);
+    font-family: var(--font-classic);
 
     &__top {
-      // На десктопе: равномерное распределение 3 колонок по всей ширине контейнера
+      // На десктопе: равномерное распределение колонок по всей ширине контейнера
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: rem(32);
-      padding-bottom: fluid(32, 48);
+      justify-content: center;
+      align-items: center;
+      gap: fluid(12, 48);
+      padding-bottom: fluid(16, 24);
       border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 
-      @include tablet {
-        // На планшете: 2 ряда (бренд сверху по центру, две колонки ссылок под ним)
+      @include mobile {
+        // На телефоне: все 2 блока друг под другом по центру
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: rem(36) rem(32);
       }
 
-      @include mobile {
-        // На телефоне: все 3 блока друг под другом по центру
-        grid-template-columns: 1fr;
-        gap: rem(32);
-      }
     }
 
     &__brand {
       display: flex;
-      flex-direction: column;
       align-items: center;
       text-align: center;
+      gap: fluid(0, 32);
 
-      @include tablet {
-        grid-column: 1 / -1;
-        justify-self: center;
+      @include mobile-s {
+        flex-wrap: wrap;
+        justify-content: center;       
       }
     }
 
     &__logo {
       display: inline-block;
-      margin-bottom: rem(16);
+      margin-bottom: fluid(12, 16);;
 
       img {
         width: rem(188);
@@ -128,13 +121,9 @@ const churchResources = [
 
     &__legal {
       margin: 0;
-      font-size: rem(14);
+      font-size: fluid(12, 14);
       line-height: 1.5;
       color: rgba(255, 255, 255, 0.75);
-
-      @include mobile-s {
-        font-size: rem(12.5);
-      }
 
       span {
         display: block;
@@ -142,37 +131,40 @@ const churchResources = [
       }
     }
 
-    &__nav,
+    &__nav-wrap {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: fluid(0, 32);
+    }
+
+    &__nav {
+      justify-self: center;
+    }
+
     &__resources {
-      @include tablet {
-        justify-self: center;
-      }
+      justify-self: center;
 
-      @include mobile {
-        justify-self: center;
-        text-align: center;
+      @include mobile-s {
+        justify-self: start;
       }
     }
 
-    &__title {
-      margin-bottom: rem(16);
-      font-family: var(--font-heading);
-      font-size: rem(18);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #bda25d;
-    }
+    // &__title {
+    //   margin-bottom: rem(16);
+    //   font-family: var(--font-heading);
+    //   font-size: rem(18);
+    //   font-weight: 600;
+    //   letter-spacing: 0.04em;
+    //   text-transform: uppercase;
+    //   color: #bda25d;
+    // }
 
     &__list {
       display: flex;
       flex-direction: column;
       gap: rem(10);
-      font-size: rem(15);
-
-      @include mobile {
-        align-items: center;
-      }
+      font-size: fluid(12, 14);
+      color: rgba(255, 255, 255, 0.75);
 
       a {
         display: inline-flex;
@@ -186,15 +178,15 @@ const churchResources = [
       }
     }
 
-    &__ext {
-      font-size: rem(12);
-      opacity: 0.7;
-    }
+    // &__ext {
+    //   font-size: rem(12);
+    //   opacity: 0.7;
+    // }
 
     &__bottom {
-      padding-top: rem(24);
+      padding-top: fluid(16, 24);
       text-align: center;
-      font-size: rem(13);
+      font-size: fluid(11, 13);
       color: rgba(255, 255, 255, 0.65);
 
       p {
