@@ -3,8 +3,18 @@ import Heading from '@/components/Heading.astro';
 import { getAllNews } from '@/lib/news';
 
 const latestNews = (await getAllNews()).slice(0, 3);
----
 
+const getExtendedExcerpt = (html?: string, fallback?: string, maxLength = 380) => {
+  if (!html) return fallback ?? '';
+  const plainText = html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (plainText.length <= maxLength) return plainText;
+  return plainText.slice(0, maxLength).replace(/\s+\S*$/, '') + '…';
+};
+---
 
 {latestNews.length > 0 && (
   <section class="latest-news" aria-labelledby="latest-news-heading">
@@ -20,7 +30,7 @@ const latestNews = (await getAllNews()).slice(0, 3);
       </Heading>
 
       <div class="cards-grid">
-        {latestNews.map((item) => (
+        {latestNews.map((item, index) => (
           <article class="news-card">
             <div class="news-card__image">
               {item.data.cover ? (
@@ -45,7 +55,18 @@ const latestNews = (await getAllNews()).slice(0, 3);
                 </a>
               </h3>
 
-              <p class="news-card__desc">{item.data.description}</p>
+              <p class="news-card__desc">
+                {index === 0 ? (
+                  <>
+                    <span class="desc-extended">
+                      {getExtendedExcerpt(item.rendered.html, item.data.description)}
+                    </span>
+                    <span class="desc-short">{item.data.description}</span>
+                  </>
+                ) : (
+                  item.data.description
+                )}
+              </p>
 
               <span class="news-card__more" aria-hidden="true">
                 Читать далее <span>→</span>
@@ -63,6 +84,14 @@ const latestNews = (await getAllNews()).slice(0, 3);
     padding-block: fluid(40, 64);
   }
 
+  .desc-extended {
+    display: none;
+  }
+
+  .desc-short {
+    display: inline;
+  }
+
   .cards-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -70,10 +99,74 @@ const latestNews = (await getAllNews()).slice(0, 3);
 
     @include tablet {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      // Первая (самая свежая) новость занимает весь верхний ряд и выравнивается по колонкам снизу
+      .news-card:first-child {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: fluid(16, 24);
+
+        .news-card__image {
+          aspect-ratio: 16 / 10;
+          height: 100%;
+          min-height: rem(220);
+        }
+
+        .news-card__content {
+          justify-content: center;
+          padding: fluid(20, 28) fluid(20, 28) fluid(20, 28) 0;
+        }
+
+        .news-card__desc {
+          display: block;
+          -webkit-line-clamp: unset;
+          font-size: rem(15);
+          line-height: 1.55;
+        }
+
+        .desc-extended {
+          display: inline;
+        }
+
+        .desc-short {
+          display: none;
+        }
+      }
     }
 
-    @include mobile-s {
+    @include mobile {
       grid-template-columns: 1fr;
+
+      // На телефонах возвращаем первой карточке обычную вертикальную раскладку
+      .news-card:first-child {
+        display: flex;
+        gap: 0;
+
+        .news-card__image {
+          aspect-ratio: 16 / 10;
+          min-height: auto;
+        }
+
+        .news-card__content {
+          padding: fluid(16, 20);
+        }
+
+        .news-card__desc {
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          font-size: rem(14.5);
+          line-height: 1.55;
+        }
+
+        .desc-extended {
+          display: none;
+        }
+
+        .desc-short {
+          display: inline;
+        }
+      }
     }
   }
 
@@ -160,7 +253,6 @@ const latestNews = (await getAllNews()).slice(0, 3);
       @include line-clamp(2);
     }
 
-    // Растягиваем кликабельную область ссылки на всю карточку
     &__link::after {
       content: '';
       position: absolute;
