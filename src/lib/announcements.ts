@@ -29,10 +29,13 @@ const parseAnnouncement = async (fileName: string): Promise<AnnouncementItem> =>
 
   const rawHtml = await marked.parse(content, { gfm: true, breaks: true });
   const cleanHtml = DOMPurify.sanitize(rawHtml, {
-    ADD_TAGS: ['u', 'span', 'div', 'img', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'li', 'p', 'strong', 'em', 'br'],
-    ADD_ATTR: ['style', 'class', 'src', 'alt', 'title', 'loading'],
-    }).replace(/<p>\s*(<div[^>]*>[\s\S]*?<\/div>)\s*<\/p>/gi, '$1')
-    .replace(/<a\b[^>]*>([\s\S]*?)<a\b[^>]*>([\s\S]*?)<\/a>([\s\S]*?)<\/a>/gi, '<a href="$1">$2</a>');
+    ADD_TAGS: ['a', 'u', 'span', 'div', 'img', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'li', 'p', 'strong', 'em', 'br'],
+    ADD_ATTR: ['href', 'target', 'rel', 'style', 'class', 'src', 'alt', 'title', 'loading'],
+  })
+    .replace(/<p>\s*(?=<div\b)/gi, '')
+    .replace(/<\/div>\s*<\/p>/gi, '</div>')
+    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>[\s\S]*?<a\b[^>]*>([\s\S]*?)<\/a>[\s\S]*?<\/a>/gi, '<a href="$1">$2</a>');
+
 
 
   return {
