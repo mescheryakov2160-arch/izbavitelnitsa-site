@@ -110,8 +110,13 @@ const churchResources = [
     }
 
     &__logo {
-      display: inline-block;
-      margin-bottom: fluid(12, 16);;
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 0;
+
+      @include mobile-s {
+        margin-bottom: rem(12);
+      }
 
       img {
         width: rem(188);
@@ -128,6 +133,10 @@ const churchResources = [
       span {
         display: block;
         white-space: nowrap;
+
+        @media (max-width: 360px) {
+          white-space: normal;
+        }
       }
     }
 

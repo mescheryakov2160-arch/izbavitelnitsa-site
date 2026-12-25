@@ -28,10 +28,11 @@ const parseAnnouncement = async (fileName: string): Promise<AnnouncementItem> =>
   const { data, content } = matter(raw);
 
   const rawHtml = await marked.parse(content, { gfm: true, breaks: true });
-    const cleanHtml = DOMPurify.sanitize(rawHtml, {
+  const cleanHtml = DOMPurify.sanitize(rawHtml, {
     ADD_TAGS: ['u', 'span', 'div', 'img', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'li', 'p', 'strong', 'em', 'br'],
     ADD_ATTR: ['style', 'class', 'src', 'alt', 'title', 'loading'],
-  });
+    }).replace(/<p>\s*(<div[^>]*>[\s\S]*?<\/div>)\s*<\/p>/gi, '$1')
+    .replace(/<a\b[^>]*>([\s\S]*?)<a\b[^>]*>([\s\S]*?)<\/a>([\s\S]*?)<\/a>/gi, '<a href="$1">$2</a>');
 
 
   return {
@@ -78,3 +79,4 @@ export const getAnnouncementById = async (id: string): Promise<AnnouncementItem 
     return null;
   }
 };
+
