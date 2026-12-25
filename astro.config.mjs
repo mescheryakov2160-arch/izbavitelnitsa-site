@@ -4,7 +4,8 @@ import node from '@astrojs/node';
 
 // https://astro.build
 export default defineConfig({
-  site: 'https://izbavitelnitsa.ru',
+  // site: 'https://izbavitelnitsa.ru',
+  site: 'https://izbavitelnitsa-serandini.msk1.amvera.dev',
   adapter: node({
     mode: 'standalone',
   }),

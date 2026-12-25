@@ -26,8 +26,9 @@ const {
 	image = '/images/og-cover.png',
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
-const ogImageUrl = new URL(image, Astro.url.origin).toString().replace(/^http:/, 'https:');
+const baseUrl = Astro.site ?? Astro.url.origin;
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl);
+const ogImageUrl = new URL(image, baseUrl).toString().replace(/^http:/, 'https:');
 ---
 
 
