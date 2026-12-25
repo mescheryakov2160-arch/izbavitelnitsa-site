@@ -27,8 +27,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
-const ogImageUrl = new URL(image, Astro.url.origin);
-
+const ogImageUrl = new URL(image, Astro.url.origin).toString().replace(/^http:/, 'https:');
 ---
 
 
