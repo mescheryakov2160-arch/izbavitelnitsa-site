@@ -16,13 +16,36 @@ try {
   hasQrImage = false;
 }
 
-// Собираем полный текст реквизитов для кнопки «Скопировать всё»
-const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
+const activeRows = rows.filter((r) => !r.label.toLowerCase().includes('вариант'));
+const findRow = (fn: (l: string) => boolean) =>
+  activeRows.find((r) => fn(r.label.toLowerCase()));
+
+const recipient = findRow((l) => l.includes('получатель') && !l.includes('банк'));
+const innRow = findRow((l) => l.includes('инн'));
+const kppRow = findRow((l) => l.includes('кпп') && !l.includes('инн'));
+const account = findRow((l) => l.includes('расч') || l.includes('р/с'));
+const bank = findRow((l) => l.includes('банк'));
+const bik = findRow((l) => l.includes('бик'));
+const corr = findRow((l) => l.includes('корр') || l.includes('к/с'));
+const purpose = findRow((l) => l.includes('назначен'));
+
+const fullRequisitesText = activeRows.map((r) => `${r.label}: ${r.value}`).join('\n');
+
+const copyIconsSvg = `
+  <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+  </svg>
+  <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <polyline points="20 6 9 17 4 12"></polyline>
+  </svg>
+`;
 ---
+
 
 <Layout
   title="Помощь храму — Храм иконы Божией Матери «Избавительница»"
-  description="Банковские реквизиты, пожертвование по QR-коду СБП и контакты свечной лавки храма иконы Божией Матери «Избавительница»."
+  description="Банковские реквизиты и контакты свечной лавки храма иконы Божией Матери «Избавительница» в г. Ростове-на-Дону."
 >
   <section class="help-page">
     <div class="container">
@@ -30,7 +53,7 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
         Помощь <span>храму</span>
       </Heading>
 
-      <!-- Блок обращения к прихожанам и благотворителям -->
+            <!-- Блок обращения к прихожанам -->
       <div class="appeal-card">
         <div class="appeal-card__head">
           <h2 class="appeal-card__title">Дорогие братья и сестры!</h2>
@@ -39,16 +62,29 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
           </p>
         </div>
 
-        <div class="appeal-card__body">
-          <p>
-            На территории Научно-исследовательского института акушерства и педиатрии Ростовского государственного медицинского университета Минздрава России (НИИАП РГМУ) продолжается благоустройство и возведение православного храма в честь иконы Божией Матери «Избавительница».
-          </p>
-          <p>
-            В жизни каждого человека неизбежно наступают моменты, когда больше всего требуется избавление от страданий, тяжких скорбей и утрат. У нас появилась уникальная возможность обратиться с молитвенной просьбой к Матушке Богородице, Царице Небесной, Избавительнице от бед и несчастий, попросить Её о помощи, заступничестве и даровании здоровья нам и нашим близким.
-          </p>
-          <p>
-            Приходской совет и попечительский совет храма обращаются ко всем неравнодушным людям с просьбой сотворить милость и поддержать благое дело созидания Дома Божия.
-          </p>
+        <div class="appeal-card__content">
+          <div class="appeal-card__body">
+            <p>
+              На территории Научно-исследовательского института акушерства и педиатрии Ростовского государственного медицинского университета Минздрава России (НИИАП РГМУ) продолжается благоустройство и возведение православного храма в честь иконы Божией Матери «Избавительница».
+            </p>
+            <p>
+              В жизни каждого человека неизбежно наступают моменты, когда больше всего требуется избавление от страданий, тяжких скорбей и утрат. У нас появилась уникальная возможность обратиться с молитвенной просьбой к Матушке Богородице, Царице Небесной, Избавительнице от бед и несчастий, попросить Её о помощи, заступничестве и даровании здоровья нам и нашим близким.
+            </p>
+            <p>
+              Приходской совет и попечительский совет храма обращаются ко всем неравнодушным людям с просьбой сотворить милость и поддержать благое дело созидания Дома Божия.
+            </p>
+          </div>
+
+          <figure class="appeal-card__media">
+            <img
+              src="/images/parish/istoria/hram.webp"
+              alt="Храм иконы Божией Матери «Избавительница» в Ростове-на-Дону"
+              width="520"
+              height="380"
+              loading="eager"
+            />
+            <figcaption>Храм иконы Божией Матери «Избавительница», г. Ростов-на-Дону</figcaption>
+          </figure>
         </div>
 
         <div class="appeal-card__note">
@@ -59,15 +95,16 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
         </div>
       </div>
 
-      <!-- Основная сетка: Реквизиты слева + QR и Свечная лавка справа -->
+
+      <!-- Основная сетка: Реквизиты слева + Контакты (и QR при наличии) справа -->
       <div class="help-grid">
-        <!-- Левая колонка: Реквизиты -->
+                <!-- Левая колонка: Компактные реквизиты -->
         <div class="card requisites-card">
           <div class="card__header">
             <h3 class="card__title">Реквизиты для перечисления средств</h3>
             <button
               type="button"
-              class="copy-btn copy-btn--all"
+              class="copy-all-btn"
               data-copy={fullRequisitesText}
               title="Скопировать все реквизиты разом"
             >
@@ -75,38 +112,146 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
             </button>
           </div>
 
-          <dl class="req-list">
-            {rows.map((row) => (
-              <div class="req-row">
-                <dt class="req-row__label">{row.label}</dt>
-                <dd class="req-row__content">
-                  <span class="req-row__val">{row.value}</span>
-                  {row.copyable && (
-                    <button
-                      type="button"
-                      class="copy-btn"
-                      data-copy={row.value}
-                      title="Скопировать значение"
-                    >
-                      Копировать
-                    </button>
-                  )}
-                </dd>
+          <div class="req-grid">
+            {/* 1. Получатель */}
+            {recipient && (
+              <div class="req-item req-item--full">
+                <span class="req-item__label">{recipient.label}</span>
+                <div class="req-item__line">
+                  <span class="req-item__val">{recipient.value}</span>
+                  <button
+                    type="button"
+                    class="icon-copy-btn"
+                    data-copy={recipient.value}
+                    aria-label={`Скопировать: ${recipient.label}`}
+                    title="Скопировать"
+                    set:html={copyIconsSvg}
+                  />
+                </div>
               </div>
-            ))}
-          </dl>
+            )}
+
+                        {/* 2. ИНН / КПП */}
+            {innRow && (
+              <div class="req-item">
+                <span class="req-item__label">{innRow.label}</span>
+                <div class="req-item__line">
+                  <span class="req-item__val req-item__val--num">{innRow.value}</span>
+                  <button
+                    type="button"
+                    class="icon-copy-btn"
+                    data-copy={innRow.value}
+                    aria-label={`Скопировать: ${innRow.label}`}
+                    title="Скопировать"
+                    set:html={copyIconsSvg}
+                  />
+                </div>
+              </div>
+            )}
+
+
+            {/* 3. Расчётный счёт */}
+            {account && (
+              <div class="req-item">
+                <span class="req-item__label">{account.label}</span>
+                <div class="req-item__line">
+                  <span class="req-item__val req-item__val--num">{account.value}</span>
+                  <button
+                    type="button"
+                    class="icon-copy-btn"
+                    data-copy={account.value}
+                    aria-label={`Скопировать: ${account.label}`}
+                    title="Скопировать"
+                    set:html={copyIconsSvg}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* 4. Банк получателя */}
+            {bank && (
+              <div class="req-item req-item--full">
+                <span class="req-item__label">{bank.label}</span>
+                <div class="req-item__line">
+                  <span class="req-item__val">{bank.value}</span>
+                  <button
+                    type="button"
+                    class="icon-copy-btn"
+                    data-copy={bank.value}
+                    aria-label={`Скопировать: ${bank.label}`}
+                    title="Скопировать"
+                    set:html={copyIconsSvg}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* 5. БИК */}
+            {bik && (
+              <div class="req-item">
+                <span class="req-item__label">{bik.label}</span>
+                <div class="req-item__line">
+                  <span class="req-item__val req-item__val--num">{bik.value}</span>
+                  <button
+                    type="button"
+                    class="icon-copy-btn"
+                    data-copy={bik.value}
+                    aria-label={`Скопировать: ${bik.label}`}
+                    title="Скопировать"
+                    set:html={copyIconsSvg}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* 6. Корр. счёт */}
+            {corr && (
+              <div class="req-item">
+                <span class="req-item__label">{corr.label}</span>
+                <div class="req-item__line">
+                  <span class="req-item__val req-item__val--num">{corr.value}</span>
+                  <button
+                    type="button"
+                    class="icon-copy-btn"
+                    data-copy={corr.value}
+                    aria-label={`Скопировать: ${corr.label}`}
+                    title="Скопировать"
+                    set:html={copyIconsSvg}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* 7. Назначение платежа */}
+            {purpose && (
+              <div class="req-item req-item--full">
+                <span class="req-item__label">{purpose.label}</span>
+                <div class="req-item__line">
+                  <span class="req-item__val">{purpose.value}</span>
+                  <button
+                    type="button"
+                    class="icon-copy-btn"
+                    data-copy={purpose.value}
+                    aria-label={`Скопировать: ${purpose.label}`}
+                    title="Скопировать"
+                    set:html={copyIconsSvg}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
-        <!-- Правая колонка: QR-код и Контакты лавки -->
-        <div class="side-column">
-          <div class="card qr-card">
-            <h3 class="card__title">Пожертвование по QR-коду (СБП)</h3>
-            <p class="qr-card__hint">
-              Откройте приложение вашего банка и отсканируйте код для быстрого перевода без ввода реквизитов:
-            </p>
 
-            <div class="qr-box">
-              {hasQrImage ? (
+
+          {hasQrImage && (
+            <div class="card qr-card">
+              <h3 class="card__title">Пожертвование по QR-коду (СБП)</h3>
+              <p class="qr-card__hint">
+                Откройте приложение вашего банка и отсканируйте код для быстрого перевода без ввода реквизитов:
+              </p>
+
+              <div class="qr-box">
                 <img
                   src={qrPublicPath}
                   alt="QR-код СБП для пожертвования храму"
@@ -114,17 +259,15 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
                   height="220"
                   loading="lazy"
                 />
-              ) : (
-                <div class="qr-placeholder">
-                  <span>QR-код СБП</span>
-                  <small>Скоро здесь появится код для быстрой оплаты по СБП</small>
-                </div>
-              )}
+              </div>
             </div>
-          </div>
+          )}
 
           <div class="card contacts-card">
             <h3 class="card__title">Свечная лавка и контакты</h3>
+            <p class="contacts-card__intro">
+              В лавке при храме можно подать записки о здравии и о упокоении, заказать молебен, панихиду или сорокоуст, а также оставить пожертвование на строительство и благоукрашение храма.
+            </p>
             <ul role="list" class="help-ways">
               <li>
                 <span class="help-ways__label">Адрес:</span>
@@ -144,11 +287,12 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
               </li>
             </ul>
           </div>
-        </div>
+
       </div>
     </div>
   </section>
 </Layout>
+
 
 <style lang="scss">
   .help-page {
@@ -159,6 +303,7 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
      Карточка обращения
      ========================================================= */
   .appeal-card {
+    display: block;
     margin-bottom: fluid(28, 44);
     padding: fluid(20, 36);
     background: linear-gradient(180deg, #fffdf7 0%, #faf6ea 100%);
@@ -167,7 +312,7 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
     box-shadow: 0 6px 24px rgba(189, 162, 93, 0.12);
 
     &__head {
-      margin-bottom: rem(16);
+      margin-bottom: fluid(18, 24);
       padding-bottom: rem(14);
       border-bottom: 1px solid rgba(189, 162, 93, 0.35);
     }
@@ -189,6 +334,17 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
       color: #8b1e24;
     }
 
+    &__content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+      gap: fluid(20, 36);
+      align-items: center;
+
+      @include tablet {
+        grid-template-columns: 1fr;
+      }
+    }
+
     &__body {
       font-size: fluid(15, 16.5);
       line-height: 1.7;
@@ -203,11 +359,35 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
       }
     }
 
+    &__media {
+      margin: 0;
+      border-radius: rem(16);
+      overflow: hidden;
+      border: 1px solid rgba(189, 162, 93, 0.5);
+      background-color: #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+
+      img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+      }
+
+      figcaption {
+        padding: rem(10) rem(14);
+        font-size: rem(13);
+        text-align: center;
+        color: #4b5563;
+        background-color: #faf6eb;
+      }
+    }
+
     &__note {
       display: flex;
       align-items: flex-start;
       gap: rem(12);
-      margin-top: rem(20);
+      margin-top: fluid(18, 24);
       padding: rem(14) rem(18);
       background-color: #ffffff;
       border-left: 3px solid #8b1e24;
@@ -230,19 +410,29 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
     }
   }
 
-  /* =========================================================
-     Основная сетка (Реквизиты + Боковая колонка)
+    /* =========================================================
+     Основная сетка: 2fr (Реквизиты) + 1fr (QR) + 1fr (Лавка)
      ========================================================= */
   .help-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: fluid(20, 32);
-    align-items: start;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: fluid(18, 24);
+    align-items: stretch;
 
-    @include tablet {
+    /* На экранах меньше 1200px переходим на 2 колонки: реквизиты на всю ширину, QR и лавка под ними */
+    @media (max-width: 1199px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .requisites-card {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @include mobile {
       grid-template-columns: 1fr;
     }
   }
+
 
   .card {
     padding: fluid(20, 30);
@@ -277,18 +467,25 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
   }
 
   /* =========================================================
-     Список реквизитов
+     Компактная сетка реквизитов и иконки копирования
      ========================================================= */
-  .req-list {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: rem(14);
+  .req-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: rem(14) rem(20);
+
+    @include mobile {
+      grid-template-columns: 1fr;
+    }
   }
 
-  .req-row {
-    padding-bottom: rem(14);
-    border-bottom: 1px dashed rgba(28, 43, 58, 0.12);
+    .req-item {
+      padding-bottom: rem(12);
+      border-bottom: 1px dashed rgba(28, 43, 58, 0.14);
+
+    &--full {
+      grid-column: 1 / -1;
+    }
 
     &:last-child {
       padding-bottom: 0;
@@ -296,38 +493,38 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
     }
 
     &__label {
+      display: block;
       margin-bottom: rem(4);
-      font-size: rem(12);
+      font-size: rem(11.5);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: #8b1e24;
     }
 
-    &__content {
-      margin: 0;
+    &__line {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: rem(12);
-
-      @include mobile-s {
-        flex-direction: column;
-        align-items: stretch;
-        gap: rem(8);
-      }
+      gap: rem(10);
     }
 
     &__val {
-      font-size: fluid(15, 16);
+      font-size: fluid(14.5, 15.5);
       font-weight: 500;
-      line-height: 1.45;
+      line-height: 1.4;
       color: #1c2b3a;
       word-break: break-word;
+
+      &--num {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+      }
     }
   }
 
-  .copy-btn {
+
+  .copy-all-btn {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -336,43 +533,66 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
     padding: rem(6) rem(14);
     font-size: rem(13);
     font-weight: 600;
-    color: #1c2b3a;
-    background-color: rgba(189, 162, 93, 0.12);
-    border: 1px solid rgba(189, 162, 93, 0.65);
+    color: #ffffff;
+    background-color: #8b1e24;
+    border: 1px solid #bda25d;
     border-radius: rem(999);
     cursor: pointer;
-    transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast;
+    transition: background-color $transition-fast, border-color $transition-fast;
 
     @include hover {
-      background-color: #8b1e24;
-      color: #ffffff;
-      border-color: #8b1e24;
-    }
-
-    &--all {
-      background-color: #8b1e24;
-      color: #ffffff;
-      border-color: #bda25d;
-
-      @include hover {
-        background-color: #6d151a;
-      }
+      background-color: #6d151a;
     }
 
     &.copied {
       background-color: #166534;
-      color: #ffffff;
       border-color: #166534;
     }
   }
 
-  /* =========================================================
-     Правая колонка: QR-код и Свечная лавка
-     ========================================================= */
-  .side-column {
+  .icon-copy-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: rem(28);
+    height: rem(28);
+    padding: 0;
+    color: #6b7280;
+    background-color: rgba(189, 162, 93, 0.12);
+    border: 1px solid rgba(189, 162, 93, 0.45);
+    border-radius: rem(8);
+    cursor: pointer;
+    transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast;
+
+    :global(.icon-check) {
+      display: none;
+    }
+
+    @include hover {
+      color: #8b1e24;
+      background-color: rgba(189, 162, 93, 0.25);
+      border-color: #8b1e24;
+    }
+
+    &.copied {
+      color: #ffffff;
+      background-color: #166534;
+      border-color: #166534;
+
+      :global(.icon-copy) {
+        display: none;
+      }
+
+      :global(.icon-check) {
+        display: block;
+      }
+    }
+  }
+
+  .qr-card {
     display: flex;
     flex-direction: column;
-    gap: fluid(20, 24);
   }
 
   .qr-card__hint {
@@ -383,48 +603,30 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
   }
 
   .qr-box {
+    margin-block: auto;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: rem(20);
+    padding: rem(14);
     background-color: #f9fafb;
     border: 1px solid rgba(28, 43, 58, 0.08);
     border-radius: rem(16);
 
     img {
       display: block;
-      width: rem(220);
-      height: rem(220);
+      width: rem(185);
+      height: rem(185);
       object-fit: contain;
     }
   }
 
-  .qr-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: rem(8);
-    width: rem(220);
-    height: rem(220);
-    padding: rem(16);
-    text-align: center;
-    color: #6b7280;
-    background-color: #ffffff;
-    border: 1.5px dashed rgba(189, 162, 93, 0.7);
-    border-radius: rem(12);
 
-    span {
-      font-family: var(--font-heading);
-      font-size: rem(18);
-      font-weight: 600;
-      color: #1c2b3a;
-    }
 
-    small {
-      font-size: rem(13);
-      line-height: 1.4;
-    }
+  .contacts-card__intro {
+    margin: 0 0 rem(16);
+    font-size: rem(14.5);
+    line-height: 1.55;
+    color: #4b5563;
   }
 
   .help-ways {
@@ -474,23 +676,76 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
   }
 </style>
 
+
 <script>
+  const copyTextToClipboard = async (text: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    // Резервный способ для локальной разработки (http://)
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    if (!ok) throw new Error('Copy failed');
+  };
+
   const setupCopyButtons = () => {
-    document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    // 1. Кнопки-иконки рядом с полями
+    document.querySelectorAll<HTMLButtonElement>('.icon-copy-btn').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
       btn.addEventListener('click', async () => {
         const text = btn.dataset.copy;
         if (!text) return;
 
         try {
-          await navigator.clipboard.writeText(text);
-          const originalText = btn.textContent;
+          await copyTextToClipboard(text);
+          btn.classList.add('copied');
+
+          window.clearTimeout(Number(btn.dataset.timerId));
+          const timerId = window.setTimeout(() => {
+            btn.classList.remove('copied');
+          }, 2000);
+          btn.dataset.timerId = String(timerId);
+        } catch {
+          alert('Не удалось скопировать. Выделите текст вручную.');
+        }
+      });
+    });
+
+    // 2. Общая кнопка «Скопировать всё»
+    document.querySelectorAll<HTMLButtonElement>('.copy-all-btn').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      if (!btn.dataset.defaultLabel) {
+        btn.dataset.defaultLabel = btn.textContent?.trim() || 'Скопировать всё';
+      }
+
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        if (!text) return;
+
+        try {
+          await copyTextToClipboard(text);
           btn.textContent = 'Скопировано ✓';
           btn.classList.add('copied');
 
-          setTimeout(() => {
-            btn.textContent = originalText;
+          window.clearTimeout(Number(btn.dataset.timerId));
+          const timerId = window.setTimeout(() => {
+            btn.textContent = btn.dataset.defaultLabel || 'Скопировать всё';
             btn.classList.remove('copied');
           }, 2000);
+          btn.dataset.timerId = String(timerId);
         } catch {
           alert('Не удалось скопировать. Выделите текст вручную.');
         }
@@ -501,4 +756,5 @@ const fullRequisitesText = rows.map((r) => `${r.label}: ${r.value}`).join('\n');
   setupCopyButtons();
   document.addEventListener('astro:after-swap', setupCopyButtons);
 </script>
+
 
