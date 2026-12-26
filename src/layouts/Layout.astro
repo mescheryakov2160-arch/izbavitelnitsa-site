@@ -27,8 +27,9 @@ const {
 } = Astro.props;
 
 const baseUrl = Astro.site ?? Astro.url.origin;
-const canonicalUrl = new URL(Astro.url.pathname, baseUrl);
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString().replace(/^http:/, 'https:');
 const ogImageUrl = new URL(image, baseUrl).toString().replace(/^http:/, 'https:');
+
 ---
 
 
@@ -42,6 +43,7 @@ const ogImageUrl = new URL(image, baseUrl).toString().replace(/^http:/, 'https:'
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		{description && <meta name="description" content={description} />}
+		<link rel="canonical" href={canonicalUrl} />
 		<meta property="og:url" content={canonicalUrl} />
 		<meta property="og:image" content={ogImageUrl} />
 		<meta property="og:image:width" content="1405" />
