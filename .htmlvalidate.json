@@ -1,0 +1,13 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "no-inline-style": "off",
+    "void-style": "off",
+    "attr-quotes": "off",
+    "attribute-boolean-style": "off",
+    "no-trailing-whitespace": "off",
+    "doctype-style": "off",
+    "no-redundant-role": "off",
+    "tel-non-breaking": "off"
+  }
+}

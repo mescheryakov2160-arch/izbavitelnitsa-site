@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "start": "node ./dist/server/entry.mjs"
+    "start": "node ./dist/server/entry.mjs",
+    "validate": "html-validate \"dist/client/**/*.html\""
   },
   "dependencies": {
     "@astrojs/node": "^11.2.1",
@@ -30,6 +31,7 @@
     "@parcel/watcher@2.6.0": true
   },
   "devDependencies": {
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "html-validate": "^11.30.0"
   }
 }
