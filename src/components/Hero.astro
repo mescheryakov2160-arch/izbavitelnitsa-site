@@ -1,21 +1,19 @@
 ---
-import SmartImage from './SmartImage.astro';
 
-import layer from '@/assets/images/hero/layer-1.jpg';
-import obraz from '@/assets/images/hero/hero-obraz.png';
-import temple from '@/assets/images/hero/hero-temple.png';
 ---
 
 <section aria-label="Главный экран" class="hero">
-  <!-- Фоновое изображение -->
-  <SmartImage
-    src={layer}
-    alt="Небо и облака"
-    width={1600}
-    loading="eager"
-    fetchpriority="high"
-    class="hero-bg"
-  />
+<!-- Фоновое изображение -->
+<img
+  src="/images/hero/layer-1600.webp"
+  alt="Небо и облака"
+  width="1600"
+  height="900"
+  loading="eager"
+  fetchpriority="high"
+  decoding="sync"
+  class="hero-bg"
+/>
 
   <!-- 1. Верхний ярус: Юрисдикция слева — Икона — Епархия справа -->
   <div class="hero-top">
@@ -29,13 +27,16 @@ import temple from '@/assets/images/hero/hero-temple.png';
       <span>Московский Патриархат</span>
     </a>
 
+    <!-- Икона в верхнем ярусе -->
     <div class="hero-icon-wrap">
-      <SmartImage
-        src={obraz}
+      <img
+        src="/images/hero/hero-obraz.webp"
         alt="Икона Божией Матери «Избавительница»"
-        width={400}
+        width="400"
+        height="400"
         loading="eager"
         fetchpriority="high"
+        decoding="sync"
         class="hero-icon-img"
       />
     </div>
@@ -66,12 +67,15 @@ import temple from '@/assets/images/hero/hero-temple.png';
       </div>
     </div>
 
+    <!-- Контур храма в среднем ярусе -->
     <div class="hero-temple-wrap">
-      <SmartImage
-        src={temple}
+      <img
+        src="/images/hero/hero-temple.webp"
         alt="Храм иконы Божией Матери «Избавительница»"
-        width={300}
+        width="300"
+        height="310"
         loading="eager"
+        decoding="async"
         class="hero-icon-img"
       />
     </div>
@@ -114,6 +118,7 @@ import temple from '@/assets/images/hero/hero-temple.png';
     text-align: center;
     padding: rem(24) 0 rem(16);
     overflow: hidden;
+    background: linear-gradient(180deg, #74b7f0 0%, #bce0fa 60%, var(--color-light) 100%);
 
     &::after {
       content: '';

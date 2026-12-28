@@ -17,13 +17,15 @@ import Footer from './Footer.astro';
 interface Props {
   title?: string;
   description?: string;
-	image?: string;
+  image?: string;
+  preloadImage?: string;
 }
 
 const {
   title = baseData.title,
   description = baseData.description,
 	image = '/images/og-cover.png',
+	preloadImage,
 } = Astro.props;
 
 const baseUrl = Astro.site ?? Astro.url.origin;
@@ -48,6 +50,9 @@ const ogImageUrl = new URL(image, baseUrl).toString().replace(/^http:/, 'https:'
 		<meta property="og:image" content={ogImageUrl} />
 		<meta property="og:image:width" content="1405" />
 		<meta property="og:image:height" content="736" />
+		{preloadImage && (
+		<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+)}
 
 	</head>
 	<body>

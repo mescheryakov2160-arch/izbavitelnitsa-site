@@ -1,10 +1,5 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import SmartImage from '@/components/SmartImage.astro';
-
-import layer from '@/assets/images/hero/layer-1.jpg';
-import obraz from '@/assets/images/hero/hero-obraz.png';
-import temple from '@/assets/images/hero/hero-temple.png';
 
 // Явно устанавливаем HTTP-статус 404 для SSR-режима
 Astro.response.status = 404;
@@ -13,28 +8,33 @@ Astro.response.status = 404;
 <Layout
   title="404 — Страница не найдена | Храм иконы Божией Матери «Избавительница»"
   description="Запрашиваемая страница не найдена"
+  preloadImage="/images/hero/layer-1.webp"
 >
   <section aria-labelledby="error-404-title" class="hero-404">
     <!-- Фоновое изображение -->
-    <SmartImage
-      src={layer}
+    <img
+      src="/images/hero/layer-1.webp"
       alt=""
       aria-hidden="true"
-      width={1600}
+      width="1600"
+      height="900"
       loading="eager"
       fetchpriority="high"
+      decoding="sync"
       class="hero-404__bg"
     />
 
     <div class="container hero-404__inner">
       <!-- 1. Верх: Икона по центру -->
       <div class="hero-404__icon">
-        <SmartImage
-          src={obraz}
+        <img
+          src="/images/hero/hero-obraz.webp"
           alt="Икона Божией Матери «Избавительница»"
-          width={420}
+          width="420"
+          height="420"
           loading="eager"
           fetchpriority="high"
+          decoding="sync"
           class="hero-404__icon-img"
         />
       </div>
@@ -56,11 +56,13 @@ Astro.response.status = 404;
 
       <!-- 3. Низ: Силуэт храма по центру -->
       <div class="hero-404__temple">
-        <SmartImage
-          src={temple}
+        <img
+          src="/images/hero/hero-temple.webp"
           alt="Храм иконы Божией Матери «Избавительница»"
-          width={320}
+          width="320"
+          height="330"
           loading="eager"
+          decoding="async"
           class="hero-404__temple-img"
         />
       </div>
@@ -81,6 +83,7 @@ Astro.response.status = 404;
     padding-bottom: 0;
     overflow: hidden;
     text-align: center;
+    background: linear-gradient(180deg, #74b7f0 0%, #bce0fa 60%, var(--color-light) 100%);
 
     // Плавный переход к цвету подвала в самом низу
     &::after {

@@ -1,10 +1,8 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import Heading from '@/components/Heading.astro';
-import SmartImage from '@/components/SmartImage.astro';
-import obraz from '@/assets/images/hero/hero-obraz.png';
 
-// Подключаем два статичных Markdown-файла (создайте их в src/data/)
+// Подключаем два статичных Markdown-файла
 import { Content as HistoryContent } from '../../data/icon-history.md';
 import { Content as AkafistContent } from '../../data/icon-akafist.md';
 ---
@@ -33,11 +31,13 @@ import { Content as AkafistContent } from '../../data/icon-akafist.md';
       <div class="icon-card">
         <!-- Образ в верхней части карточки -->
         <div class="icon-card__hero">
-          <SmartImage
-            src={obraz}
+          <img
+            src="/images/hero/hero-obraz.webp"
             alt="Икона Божией Матери «Избавительница»"
-            width={240}
+            width="240"
+            height="240"
             loading="eager"
+            decoding="sync"
             class="icon-card__img"
           />
           <p class="icon-card__feast">
@@ -103,6 +103,17 @@ import { Content as AkafistContent } from '../../data/icon-akafist.md';
         </div>
       </div>
     </div>
+
+    <!-- Кнопка возврата к началу чтения -->
+    <button
+      type="button"
+      class="scroll-top-btn"
+      aria-label="Вернуться наверх"
+      title="Наверх"
+      hidden
+    >
+      ↑
+    </button>
   </article>
 </Layout>
 
@@ -159,10 +170,11 @@ import { Content as AkafistContent } from '../../data/icon-akafist.md';
       margin-bottom: fluid(24, 32);
     }
 
-    &__hero :global(.icon-card__img) {
+    &__img {
       display: block;
       width: auto;
-      max-height: rem(240);
+      height: rem(240);
+      max-width: 100%;
       object-fit: contain;
     }
 
@@ -237,7 +249,12 @@ import { Content as AkafistContent } from '../../data/icon-akafist.md';
 
     :global(p) {
       margin: 0 0 rem(16);
-      text-align: justify;
+      text-align: left;
+
+      @media (min-width: 768px) {
+        text-align: justify;
+        hyphens: auto;
+      }
     }
 
     // Особое оформление для текста акафиста (Кондаки, Икосы, Молитва)
@@ -252,6 +269,7 @@ import { Content as AkafistContent } from '../../data/icon-akafist.md';
 
       :global(p) {
         text-align: left;
+        hyphens: none;
       }
 
       :global(em) {
@@ -289,13 +307,42 @@ import { Content as AkafistContent } from '../../data/icon-akafist.md';
       }
     }
   }
+
+  .scroll-top-btn {
+    position: fixed;
+    right: rem(20);
+    bottom: rem(24);
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: rem(44);
+    height: rem(44);
+    font-size: rem(20);
+    font-weight: 700;
+    color: #fffdf7;
+    background-color: #8b1e24;
+    border: 1.5px solid #bda25d;
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(28, 43, 58, 0.25);
+    cursor: pointer;
+    transition: transform $transition-fast, background-color $transition-fast;
+
+    &[hidden] {
+      display: none;
+    }
+
+    @include hover {
+      background-color: #6d151a;
+      transform: translateY(-2px);
+    }
+  }
 </style>
 
 <script>
-  const initIconTabs = () => {
+  const initIconPage = () => {
     const buttons = document.querySelectorAll<HTMLButtonElement>('.icon-tabs__btn');
     const panels = document.querySelectorAll<HTMLElement>('.icon-panel');
-    if (!buttons.length) return;
 
     const activateTab = (targetName: string) => {
       buttons.forEach((btn) => {
@@ -311,7 +358,18 @@ import { Content as AkafistContent } from '../../data/icon-akafist.md';
       });
     };
 
+    const syncTabWithHash = () => {
+      if (window.location.hash === '#akafist') {
+        activateTab('akafist');
+      } else if (window.location.hash === '#history') {
+        activateTab('history');
+      }
+    };
+
     buttons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
       btn.addEventListener('click', () => {
         const target = btn.dataset.target;
         if (!target) return;
@@ -320,12 +378,27 @@ import { Content as AkafistContent } from '../../data/icon-akafist.md';
       });
     });
 
-    // Если перешли по прямой ссылке /parish/istoriya-ikony#akafist — сразу открываем вкладку Акафиста
-    if (window.location.hash === '#akafist') {
-      activateTab('akafist');
+    syncTabWithHash();
+    window.addEventListener('hashchange', syncTabWithHash);
+
+    // Плавающая кнопка «Наверх»
+    const scrollBtn = document.querySelector<HTMLButtonElement>('.scroll-top-btn');
+    if (scrollBtn && scrollBtn.dataset.bound !== 'true') {
+      scrollBtn.dataset.bound = 'true';
+
+      const toggleScrollBtn = () => {
+        scrollBtn.hidden = window.scrollY < 500;
+      };
+
+      window.addEventListener('scroll', toggleScrollBtn, { passive: true });
+      toggleScrollBtn();
+
+      scrollBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     }
   };
 
-  initIconTabs();
-  document.addEventListener('astro:after-swap', initIconTabs);
+  initIconPage();
+  document.addEventListener('astro:after-swap', initIconPage);
 </script>
