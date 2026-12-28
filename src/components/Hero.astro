@@ -186,10 +186,25 @@
       }
     }
 
-    &-icon-wrap,
+    // &-icon-wrap,
+    // &-temple-wrap {
+    //   @include flex-center();
+    // }
+
+    &-icon-wrap {
+      @include flex-center();
+      /* 1. Мягкое тёплое сияние + глубокая тень от резного оклада на облака */
+      filter:
+        drop-shadow(0 0 18px rgba(255, 248, 225, 0.75))
+        drop-shadow(0 16px 24px rgba(28, 43, 58, 0.24));
+    }
+
     &-temple-wrap {
       @include flex-center();
+      /* Для контура храма снизу — лёгкая воздушная дымка без анимации */
+      filter: drop-shadow(0 6px 14px rgba(28, 43, 58, 0.12));
     }
+
 
     &-icon-img {
       display: block;
@@ -484,4 +499,5 @@
       font-size: rem(14);
     }
   }
+
 </style>
