@@ -14,6 +14,7 @@ export default defineConfig({
       { hostname: 'izbavitelnitsa.ru', protocol: 'https' },
       { hostname: 'www.izbavitelnitsa.ru', protocol: 'https' },
       { hostname: '**.myjino.ru', protocol: 'https' },
+      { hostname: '**.myjino.ru', protocol: 'http' },
       { hostname: '**.amvera.io', protocol: 'https' },
     ],
   },

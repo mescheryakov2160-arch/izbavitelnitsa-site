@@ -3,8 +3,7 @@ import type { APIRoute } from 'astro';
 export const prerender = false;
 
 export const GET: APIRoute = ({ url }) => {
-  // Автоматически определяем протокол и домен сайта (например, https://izbavitelnitsa.ru)
-  const origin = url.origin;
+  const origin = url.origin.replace(/^http:/, 'https:');
 
   const robotsTxt = `User-agent: *
 Allow: /
@@ -19,8 +18,8 @@ Disallow: /404
 Disallow: /*?page=
 Disallow: /*?news=
 
-# Указываем адрес карты сайта (если будет подключен @astrojs/sitemap)
-Sitemap: ${origin}/sitemap-index.xml
+Host: ${origin}
+Sitemap: ${origin}/sitemap.xml
 `;
 
   return new Response(robotsTxt, {
