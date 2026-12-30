@@ -132,20 +132,13 @@ const Tag = tagName;
     &::after {
       content: '';
       flex-shrink: 0;
-      width: fluid(12, 18); // На 320px крест аккуратно сжимается до 12px
-      height: fluid(19, 28);
+      width: fluid(16, 22);
+      height: fluid(25, 34);
       background-image: url('/images/cross.png');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center;
     }
-
-    // На самых узких экранах (< 380px) скрываем правый крест, если есть иконка ссылки
-    // @media (max-width: 380px) {
-    //   &:has(.heading-link)::after {
-    //     display: none;
-    //   }
-    // }
 
     // Адаптивные размеры шрифта внутри плашек
     &.h1 {

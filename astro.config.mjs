@@ -4,17 +4,17 @@ import node from '@astrojs/node';
 
 // https://astro.build
 export default defineConfig({
-  // site: 'https://izbavitelnitsa.ru',
-  site: 'https://izbavitelnitsa-serandini.msk1.amvera.dev',
+  site: 'https://izbavitelnitsa.ru',
   adapter: node({
     mode: 'standalone',
   }),
   security: {
     actionBodySizeLimit: 50 * 1024 * 1024, // 50 МБ для загрузки фото
     allowedDomains: [
-      { hostname: '**.amvera.io', protocol: 'https' },
       { hostname: 'izbavitelnitsa.ru', protocol: 'https' },
       { hostname: 'www.izbavitelnitsa.ru', protocol: 'https' },
+      { hostname: '**.myjino.ru', protocol: 'https' },
+      { hostname: '**.amvera.io', protocol: 'https' },
     ],
   },
   env: {
