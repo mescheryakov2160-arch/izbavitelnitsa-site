@@ -376,13 +376,13 @@ import Feofan from '@/assets/images/calendar/feofan.webp';
 </style>
 
 <script>
-  function parseAndInsertDate(): boolean {
+    function parseAndInsertDate(): boolean {
     const span = document.querySelector('.DD_DATE');
-    const text = span?.textContent?.trim();
+    const text = span?.textContent?.replace(/\s+/g, ' ').trim();
     if (!text) return false;
 
     const regex =
-      /(\d{1,2})\s+([а-яё]+)(?:\s+\d{4}\s*г?\.?)?\s*\(\s*(\d{1,2})\s+([а-яё]+)\s+ст\.?\s*ст\.?\s*\)\s*,?\s*([а-яё]+)/i;
+      /(\d{1,2})\s+([а-яё]+)(?:\s+\d{4}\s*г?\.?)?\s*\(\s*(\d{1,2})\s+([а-яё]+)(?:\s+\d{4}\s*г?\.?)?\s*ст\.?\s*ст\.?\s*\)\s*,?\s*([а-яё]+)/i;
     const match = text.match(regex);
 
     if (match) {
@@ -400,6 +400,7 @@ import Feofan from '@/assets/images/calendar/feofan.webp';
 
     return false;
   }
+
 
   function ensureFeofanFallback() {
   const wrap = document.getElementById('feofan-text-wrap');
