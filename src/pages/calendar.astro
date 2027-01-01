@@ -120,6 +120,7 @@ import Feofan from '@/assets/images/calendar/feofan.webp';
   .calendar-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: fluid(20, 28);
     margin-bottom: fluid(32, 48);
 
@@ -305,11 +306,19 @@ import Feofan from '@/assets/images/calendar/feofan.webp';
      Правый свиток: Святитель Феофан Затворник
      ========================================================= */
     .feofan-scroll {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background-size: cover;
-    background-position: left top; // Фиксируем пергамент по левому верхнему краю
+    background-position: left top;
     border-radius: rem(24);
     padding: fluid(20, 32) fluid(18, 44);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+
+    @include tablet {
+      max-height: none !important; // На мобильных и планшетах в 1 колонку не ограничиваем
+    }
+
 
 
     &__photo {
@@ -338,6 +347,12 @@ import Feofan from '@/assets/images/calendar/feofan.webp';
     }
 
     &__text {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: rem(8);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(139, 30, 36, 0.35) transparent;
       font-size: fluid(15, 17);
       line-height: 1.65;
       color: var(--color-sky-blue, #1e3a5f);
@@ -431,7 +446,38 @@ import Feofan from '@/assets/images/calendar/feofan.webp';
     }, 200);
   }
 
-  initCalendarWidget();
-  document.addEventListener('astro:after-swap', initCalendarWidget);
+    initCalendarWidget();
+    syncScrollHeights();
+
+    document.addEventListener('astro:after-swap', () => {
+      initCalendarWidget();
+      syncScrollHeights();
+    });
+
+
+    function syncScrollHeights() {
+    const leftScroll = document.querySelector<HTMLElement>('.calendar-scroll');
+    const rightScroll = document.querySelector<HTMLElement>('.feofan-scroll');
+    if (!leftScroll || !rightScroll) return;
+
+    const updateHeight = () => {
+      // В одноколоночном режиме (планшет/смартфон) высоту не ограничиваем
+      if (window.innerWidth <= 1024) {
+        rightScroll.style.maxHeight = '';
+        return;
+      }
+
+      const leftHeight = leftScroll.offsetHeight;
+      if (leftHeight > 0) {
+        rightScroll.style.maxHeight = `${leftHeight}px`;
+      }
+    };
+
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(leftScroll);
+    window.addEventListener('resize', updateHeight, { passive: true });
+    updateHeight();
+  }
+
 </script>
 
